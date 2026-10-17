@@ -10,8 +10,12 @@ services:
       - "8000:8000"
     volumes:
       - ./apps/api:/var/www/html
+      - /var/www/html/vendor
     env_file:
-      - ./apps/api/.env
+      - path: ./apps/api/.env
+        required: false
+      - path: ./apps/api/.env.example
+        required: false
     depends_on:
       mysql:
         condition: service_healthy
@@ -32,7 +36,7 @@ services:
       - /app/node_modules
       - /app/.next
     environment:
-      - NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
+      - NEXT_PUBLIC_API_URL=http://api.bindora.test:8000/api/v1
     depends_on:
       - api
     networks:
@@ -50,7 +54,8 @@ services:
       - /app/node_modules
       - /app/.next
     environment:
-      - NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
+      - INTERNAL_API_URL=http://api:8000/api/v1
+      - NEXT_PUBLIC_API_URL=http://api.bindora.test:8000/api/v1
     depends_on:
       - api
     networks:

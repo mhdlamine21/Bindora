@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+const API_URL = process.env.INTERNAL_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
 // transmet le host de la requete entrante vers l api, c est ce host qui
 // permet a subdomaintenantresolver de determiner l organisation active

@@ -24,6 +24,13 @@ class SubdomainTenantResolver implements TenantResolver
 
         $slug = $this->extractSlug((string) $host);
 
+        if ($slug === null && ($origin = $request->header("Origin") ?? $request->header("Referer"))) {
+            $parsedHost = parse_url($origin, PHP_URL_HOST);
+            if ($parsedHost) {
+                $slug = $this->extractSlug($parsedHost);
+            }
+        }
+
         if ($slug === null) {
             return null;
         }

@@ -10,7 +10,9 @@ return [
         env("FRONTEND_ADMIN_URL", "http://admin.bindora.test:3000"),
     ],
 
-    "allowed_origins_patterns" => [],
+    "allowed_origins_patterns" => [
+        '#^https?://.*\.bindora\.(test|app)(:\d+)?$#',
+    ],
     "allowed_headers" => ["*"],
     "exposed_headers" => [],
     "max_age" => 0,

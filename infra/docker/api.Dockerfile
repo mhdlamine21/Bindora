@@ -14,7 +14,7 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
 
-COPY composer.json ./
+COPY composer.json composer.lock* ./
 
 # composer install se fait ici, au moment du build, quand le conteneur
 # a un acces reseau normal a packagist, contrairement au bac a sable de conception

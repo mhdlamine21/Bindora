@@ -110,8 +110,31 @@ jobs:
     needs: [backend-tests, lint-frontend]
     steps:
       - uses: actions/checkout@v4
+      - name: configurer les sous-domaines dans le fichier hosts
+        run: |
+          echo "127.0.0.1 admin.bindora.test api.bindora.test e2e-tenant.bindora.test institut-demo-thies.bindora.test association-jappo.bindora.test bindora.test" | sudo tee -a /etc/hosts
+      - name: preparer l environnement api
+        run: cp apps/api/.env.example apps/api/.env
       - name: demarrer la stack complete via docker compose
         run: docker compose up -d --build
+      - name: initialiser la base de donnees et la cle laravel
+        run: |
+          for i in $(seq 1 45); do
+            docker compose exec -T api php artisan --version > /dev/null 2>&1 && break
+            echo "En attente du demarrage de l API..."
+            sleep 2
+          done
+          docker compose exec -T api php artisan key:generate --force
+          docker compose exec -T api php artisan migrate:fresh --seed --force
+      - name: attendre la disponibilite des interfaces web
+        run: |
+          for i in $(seq 1 45); do
+            curl -sf http://api.bindora.test:8000/up > /dev/null 2>&1 && \
+            curl -sf http://admin.bindora.test:3000 > /dev/null 2>&1 && \
+            curl -sf http://institut-demo-thies.bindora.test:3001 > /dev/null 2>&1 && break
+            echo "En attente des services web..."
+            sleep 2
+          done
       - uses: actions/setup-node@v4
         with:
           node-version: "20"

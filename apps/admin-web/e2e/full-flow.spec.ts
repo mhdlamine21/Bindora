@@ -13,8 +13,9 @@ import { test, expect, type Page } from "@playwright/test";
 // admin.bindora.test, pas localhost : session_domain=.bindora.test exige
 // un hote de ce domaine pour que le cookie sanctum soit bien transmis
 // a l api, incoherence decouverte en reecrivant ce spec, corrigee ici
+const orgSlug = "e2e-tenant";
 const ADMIN_URL = process.env.ADMIN_URL ?? "http://admin.bindora.test:3000";
-const PUBLIC_URL = process.env.PUBLIC_URL ?? "http://institut-demo-thies.bindora.test:3001";
+const PUBLIC_URL = process.env.PUBLIC_URL ?? `http://${orgSlug}.bindora.test:3001`;
 const MAILPIT_URL = process.env.MAILPIT_URL ?? "http://localhost:8025";
 
 const timestamp = Date.now();
@@ -22,8 +23,42 @@ const adminEmail = `e2e-admin-${timestamp}@institut-demo.test`;
 const reviewerEmail = `e2e-reviewer-${timestamp}@institut-demo.test`;
 const password = "MotDePasseE2E2026";
 const reviewerPassword = "MotDePasseReviewer2026";
-const orgSlug = `e2e-institut-${timestamp}`;
 const articleTitle = `Article E2E ${timestamp}`;
+
+async function verifyEmailFromMailpit(page: Page, recipientEmail: string): Promise<void> {
+  const request = page.request;
+
+  let messageId: string | null = null;
+
+  for (let attempt = 0; attempt < 10 && !messageId; attempt++) {
+    const list = await request.get(
+      `${MAILPIT_URL}/api/v1/search?query=to:${encodeURIComponent(recipientEmail)}`
+    );
+    const body = await list.json();
+
+    if (body.messages?.length > 0) {
+      messageId = body.messages[0].ID;
+    } else {
+      await page.waitForTimeout(500);
+    }
+  }
+
+  if (!messageId) {
+    throw new Error(`Aucun e-mail de verification recu par mailpit pour ${recipientEmail}`);
+  }
+
+  const message = await request.get(`${MAILPIT_URL}/api/v1/message/${messageId}`);
+  const messageBody = await message.json();
+
+  const match = (messageBody.HTML as string).match(/href="([^"]*verify-email[^"]*)"/);
+
+  if (!match) {
+    throw new Error("Lien de verification introuvable dans l e-mail");
+  }
+
+  const verifyUrl = match[1].replace(/&amp;/g, "&");
+  await page.goto(verifyUrl);
+}
 
 async function fetchInvitationLinkFromMailpit(page: Page, recipientEmail: string): Promise<string> {
   const request = page.request;
@@ -78,6 +113,10 @@ test.describe.serial("parcours complet bindora", () => {
     await page.click('button[type="submit"]');
 
     await page.waitForURL(`${ADMIN_URL}/onboarding`);
+
+    // Valide l adresse e-mail recue sur mailpit pour satisfaire le middleware verified
+    await verifyEmailFromMailpit(page, adminEmail);
+    await page.goto(`${ADMIN_URL}/onboarding`);
 
     await page.fill("#name", "Institut E2E");
     await page.fill("#slug", orgSlug);
