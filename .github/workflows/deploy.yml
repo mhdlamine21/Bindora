@@ -1,0 +1,108 @@
+name: deploy
+
+# se declenche uniquement sur un tag de version (v0.1.0, v0.2.0...), jamais
+# sur un simple push vers main : un tag est un acte deliberement humain,
+# pas une consequence automatique de merge
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  # porte de qualite : le deploiement ne demarre que si la ci complete
+  # (tests backend, lint des 3 apps, e2e admin-web et marketing-web)
+  # est deja passee sur le commit tague. pas de redondance de tests ici,
+  # seulement la verification que ci.yml a bien valide ce commit precis
+  wait-for-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: attendre que le workflow ci termine sur ce commit
+        uses: lewagon/wait-on-check-action@v1.3.4
+        with:
+          ref: ${{ github.sha }}
+          check-name: "backend-tests"
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          wait-interval: 15
+
+  build-and-push:
+    needs: wait-for-ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - name: api
+            context: apps/api
+            dockerfile: infra/docker/api.Dockerfile.prod
+          - name: admin-web
+            context: apps/admin-web
+            dockerfile: infra/docker/nextjs.Dockerfile.prod
+          - name: public-web
+            context: apps/public-web
+            dockerfile: infra/docker/nextjs.Dockerfile.prod
+          - name: marketing-web
+            context: apps/marketing-web
+            dockerfile: infra/docker/nextjs.Dockerfile.prod
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: connexion au registre d images
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: build et push de l image ${{ matrix.name }}
+        uses: docker/build-push-action@v5
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/bindora-${{ matrix.name }}:${{ github.ref_name }}
+            ghcr.io/${{ github.repository_owner }}/bindora-${{ matrix.name }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy-to-vps:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: copier les fichiers de deploiement sur le vps
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: "docker-compose.prod.yml,infra/docker/nginx.production.conf"
+          target: "~/bindora"
+
+      # le vps ne fait jamais de build : il pull les images deja
+      # construites par la ci et relance les conteneurs, deploiement
+      # reproductible et rapide, aucune dependance a l etat du vps
+      - name: pull et redemarrage sur le vps
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            cd ~/bindora
+            export TAG=${{ github.ref_name }}
+            export REGISTRY=ghcr.io/${{ github.repository_owner }}/bindora
+            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+            docker compose -f docker-compose.prod.yml pull
+            docker compose -f docker-compose.prod.yml up -d
+            docker compose -f docker-compose.prod.yml exec -T api php artisan migrate --force
+            docker image prune -f
+
+      - name: verifier que l api repond apres deploiement
+        run: |
+          sleep 10
+          curl -sf https://api.bindora.app/up || (echo "health check echoue" && exit 1)

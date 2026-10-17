@@ -1,0 +1,12 @@
+erDiagram
+    ORGANIZATION ||--o{ MEMBERSHIP : possede
+    USER ||--o{ MEMBERSHIP : appartient_a
+    ORGANIZATION ||--o{ CONTENT : possede
+    USER ||--o{ CONTENT : redige
+    CONTENT ||--o{ WORKFLOW_ACTION : trace
+    USER ||--o{ WORKFLOW_ACTION : effectue
+    CATEGORY ||--o{ CONTENT : classe
+    CONTENT }o--o{ TAG : etiquette
+    CONTENT }o--o{ MEDIA_ASSET : illustre
+    USER ||--o{ PRIVACY_REQUEST : formule
+    CATEGORY ||--o{ CATEGORY : se_decline

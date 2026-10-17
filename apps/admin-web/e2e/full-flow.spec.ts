@@ -1,0 +1,186 @@
+import { test, expect, type Page } from "@playwright/test";
+
+// suite des 10 scenarios exiges explicitement par le document initial
+// execution sequentielle, chaque test depend de l etat laisse par le precedent
+//
+// reecriture complete : les etapes 2 a 6 pilotent desormais la vraie
+// interface admin-web (plus d appels api directs comme dans la version
+// precedente), maintenant que /design-ux-master a construit ces ecrans.
+// l acceptation d invitation (etape 5) passe par mailpit, qui capture
+// reellement l e-mail envoye par membershipinvitationnotification,
+// exactement comme un vrai parcours utilisateur
+
+// admin.bindora.test, pas localhost : session_domain=.bindora.test exige
+// un hote de ce domaine pour que le cookie sanctum soit bien transmis
+// a l api, incoherence decouverte en reecrivant ce spec, corrigee ici
+const ADMIN_URL = process.env.ADMIN_URL ?? "http://admin.bindora.test:3000";
+const PUBLIC_URL = process.env.PUBLIC_URL ?? "http://institut-demo-thies.bindora.test:3001";
+const MAILPIT_URL = process.env.MAILPIT_URL ?? "http://localhost:8025";
+
+const timestamp = Date.now();
+const adminEmail = `e2e-admin-${timestamp}@institut-demo.test`;
+const reviewerEmail = `e2e-reviewer-${timestamp}@institut-demo.test`;
+const password = "MotDePasseE2E2026";
+const reviewerPassword = "MotDePasseReviewer2026";
+const orgSlug = `e2e-institut-${timestamp}`;
+const articleTitle = `Article E2E ${timestamp}`;
+
+async function fetchInvitationLinkFromMailpit(page: Page, recipientEmail: string): Promise<string> {
+  const request = page.request;
+
+  let messageId: string | null = null;
+
+  for (let attempt = 0; attempt < 10 && !messageId; attempt++) {
+    const list = await request.get(
+      `${MAILPIT_URL}/api/v1/search?query=to:${encodeURIComponent(recipientEmail)}`
+    );
+    const body = await list.json();
+
+    if (body.messages?.length > 0) {
+      messageId = body.messages[0].ID;
+    } else {
+      await page.waitForTimeout(500);
+    }
+  }
+
+  if (!messageId) {
+    throw new Error(`Aucun e-mail recu par mailpit pour ${recipientEmail}`);
+  }
+
+  const message = await request.get(`${MAILPIT_URL}/api/v1/message/${messageId}`);
+  const messageBody = await message.json();
+
+  const match = (messageBody.HTML as string).match(/href="([^"]*accept-invitation[^"]*)"/);
+
+  if (!match) {
+    throw new Error("Lien d acceptation introuvable dans l e-mail");
+  }
+
+  return match[1].replace(/&amp;/g, "&");
+}
+
+test.describe.serial("parcours complet bindora", () => {
+  test("1. creer un compte", async ({ page }) => {
+    await page.goto(`${ADMIN_URL}/register`);
+    await page.fill("#name", "Admin E2E");
+    await page.fill("#email", adminEmail);
+    await page.fill("#password", password);
+    await page.fill("#password_confirmation", password);
+    await page.click('button[type="submit"]');
+
+    await expect(page.getByText("Verifiez votre boite e-mail")).toBeVisible();
+  });
+
+  test("2. creer une organisation", async ({ page }) => {
+    await page.goto(`${ADMIN_URL}/login`);
+    await page.fill("#email", adminEmail);
+    await page.fill("#password", password);
+    await page.click('button[type="submit"]');
+
+    await page.waitForURL(`${ADMIN_URL}/onboarding`);
+
+    await page.fill("#name", "Institut E2E");
+    await page.fill("#slug", orgSlug);
+    await page.click('button:has-text("Creer mon organisation")');
+
+    await page.waitForURL(ADMIN_URL + "/");
+    await expect(page.getByText("Tableau de bord")).toBeVisible();
+  });
+
+  test("3. creer un article", async ({ page }) => {
+    await page.goto(`${ADMIN_URL}/contents`);
+    await page.click('button:has-text("Nouveau")');
+
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.fill("#sheet-title", articleTitle);
+    await page.fill("#sheet-excerpt", "Resume genere par le test e2e.");
+    await page.click('button:has-text("Creer le brouillon")');
+
+    await expect(page.getByRole("dialog")).not.toBeVisible();
+    await expect(page.getByText(articleTitle)).toBeVisible();
+  });
+
+  test("4. soumettre a relecture", async ({ page }) => {
+    await page.goto(`${ADMIN_URL}/contents`);
+
+    const card = page.locator("div", { hasText: articleTitle }).last();
+    await card.locator("select").selectOption({ label: "Deplacer vers Relecture" });
+
+    await expect(page.locator("text=Relecture").first()).toBeVisible();
+  });
+
+  test("5. valider avec un compte reviewer", async ({ page, browser }) => {
+    await page.goto(`${ADMIN_URL}/members`);
+    await page.click('button:has-text("Inviter un membre")');
+    await page.fill("#invite-email", reviewerEmail);
+    await page.selectOption("#invite-role", "reviewer");
+    await page.click('button:has-text("Envoyer l invitation")');
+
+    await expect(page.getByText("Invitation en attente")).toBeVisible();
+
+    const invitationLink = await fetchInvitationLinkFromMailpit(page, reviewerEmail);
+
+    const reviewerContext = await browser.newContext();
+    const reviewerPage = await reviewerContext.newPage();
+
+    await reviewerPage.goto(invitationLink);
+    await reviewerPage.fill("#password", reviewerPassword);
+    await reviewerPage.fill("#password_confirmation", reviewerPassword);
+    await reviewerPage.click('button:has-text("Rejoindre l organisation")');
+
+    await reviewerPage.waitForURL(/\/login/);
+    await reviewerPage.fill("#email", reviewerEmail);
+    await reviewerPage.fill("#password", reviewerPassword);
+    await reviewerPage.click('button[type="submit"]');
+
+    await reviewerPage.waitForURL(ADMIN_URL + "/");
+    await reviewerPage.goto(`${ADMIN_URL}/contents`);
+
+    const card = reviewerPage.locator("div", { hasText: articleTitle }).last();
+    await card.locator("select").selectOption({ label: "Deplacer vers Approuve" });
+
+    await expect(reviewerPage.locator("text=Approuve").first()).toBeVisible();
+
+    await reviewerContext.close();
+  });
+
+  test("6. publier avec admin", async ({ page }) => {
+    await page.goto(`${ADMIN_URL}/contents`);
+
+    const card = page.locator("div", { hasText: articleTitle }).last();
+    await card.locator("select").selectOption({ label: "Deplacer vers Publie" });
+
+    await expect(page.locator("text=Publie").first()).toBeVisible();
+  });
+
+  test("7. verifier l apparition sur le site public", async ({ page }) => {
+    await page.goto(`${PUBLIC_URL}`);
+    await expect(page.getByText(articleTitle)).toBeVisible();
+  });
+
+  test("8. isolation cross-tenant depuis un autre sous domaine", async ({ page }) => {
+    await page.goto("http://association-jappo.bindora.test:3001");
+    await expect(page.getByText(articleTitle)).not.toBeVisible();
+  });
+
+  test("9. modifier le choix cookies", async ({ page }) => {
+    await page.goto(PUBLIC_URL);
+    await page.getByRole("button", { name: /Refuser/ }).click();
+
+    await page.goto(`${PUBLIC_URL}/cookie-preferences`);
+    const analyticsCheckbox = page.locator('input[type="checkbox"]').nth(1);
+    await analyticsCheckbox.check();
+    await page.getByRole("button", { name: "Enregistrer mes preferences" }).click();
+
+    await expect(page.getByText("Preferences enregistrees")).toBeVisible();
+  });
+
+  test("10. soumettre une demande privacy fictive", async ({ page }) => {
+    await page.goto(`${PUBLIC_URL}/privacy-request`);
+    await page.fill("#email", "visiteur-e2e@example.test");
+    await page.selectOption("#type", "deletion");
+    await page.getByRole("button", { name: "Envoyer ma demande" }).click();
+
+    await expect(page.getByText("Demande envoyee")).toBeVisible();
+  });
+});

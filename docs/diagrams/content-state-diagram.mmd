@@ -1,0 +1,11 @@
+stateDiagram-v2
+    [*] --> draft : Author ou Editor cree
+    draft --> in_review : soumission (Author/Editor)
+    in_review --> changes_requested : demande modif (Reviewer)
+    in_review --> approved : approbation (Reviewer)
+    changes_requested --> in_review : resoumission (Author/Editor)
+    approved --> scheduled : programmation (Editor/OrgAdmin)
+    approved --> published : publication immediate (Editor/OrgAdmin)
+    scheduled --> published : declenchement Scheduler
+    published --> archived : archivage (OrgAdmin)
+    archived --> [*]

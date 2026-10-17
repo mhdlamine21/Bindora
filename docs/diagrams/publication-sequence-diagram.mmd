@@ -1,0 +1,33 @@
+sequenceDiagram
+    participant FE as admin-web
+    participant API as Laravel API
+    participant TC as TenancyContext
+    participant CW as ContentWorkflow
+    participant DB as MySQL
+
+    FE->>API: POST /contents (draft)
+    API->>TC: resolve organisation active
+    TC-->>API: Organization confirmee
+    API->>DB: INSERT content (organization_id, status=draft)
+    DB-->>API: Content cree
+    API-->>FE: 201 Created
+
+    FE->>API: POST /contents/{id}/transition (to=in_review)
+    API->>TC: assertMember(user)
+    TC-->>API: OK
+    API->>CW: canTransition(content, in_review, user)
+    CW-->>API: true
+    API->>DB: UPDATE status=in_review
+    API->>DB: INSERT workflow_action
+    API-->>FE: 200 OK
+
+    FE->>API: POST /contents/{id}/transition (to=published)
+    API->>CW: canTransition(content, published, user)
+    alt role non autorise
+        CW-->>API: UnauthorizedTransitionException
+        API-->>FE: 403 Forbidden
+    else role autorise
+        CW-->>API: true
+        API->>DB: UPDATE status=published, published_at=now
+        API-->>FE: 200 OK
+    end

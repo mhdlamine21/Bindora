@@ -1,0 +1,91 @@
+# compose de production : consomme des images deja construites et
+# publiees par la ci (voir .github/workflows/deploy.yml), ne construit
+# jamais rien sur le vps lui meme. le vps se contente de puller et lancer.
+#
+# usage : docker compose -f docker-compose.prod.yml up -d
+# necessite un fichier .env a cote (jamais commite) et d etre connecte
+# au registre : docker login ghcr.io
+
+name: bindora-prod
+
+services:
+  api:
+    image: ${REGISTRY:-ghcr.io/OWNER/bindora}-api:${TAG:-latest}
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks: [bindora]
+
+  admin-web:
+    image: ${REGISTRY:-ghcr.io/OWNER/bindora}-admin-web:${TAG:-latest}
+    restart: unless-stopped
+    environment:
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+    networks: [bindora]
+
+  public-web:
+    image: ${REGISTRY:-ghcr.io/OWNER/bindora}-public-web:${TAG:-latest}
+    restart: unless-stopped
+    environment:
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+    networks: [bindora]
+
+  marketing-web:
+    image: ${REGISTRY:-ghcr.io/OWNER/bindora}-marketing-web:${TAG:-latest}
+    restart: unless-stopped
+    networks: [bindora]
+
+  nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infra/docker/nginx.production.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./infra/certbot/conf:/etc/letsencrypt:ro
+    depends_on: [api, admin-web, public-web, marketing-web]
+    networks: [bindora]
+
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    env_file: .env
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - bindora-mysql-prod-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [bindora]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - bindora-redis-prod-data:/data
+    networks: [bindora]
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    env_file: .env
+    volumes:
+      - bindora-minio-prod-data:/data
+    networks: [bindora]
+
+networks:
+  bindora:
+    driver: bridge
+
+volumes:
+  bindora-mysql-prod-data:
+  bindora-redis-prod-data:
+  bindora-minio-prod-data:

@@ -1,0 +1,23 @@
+flowchart TB
+    subgraph VPS [VPS unique - Hetzner/DigitalOcean/OVH]
+        Nginx[Nginx - SSL wildcard]
+        AdminC[Container admin-web]
+        PublicC[Container public-web]
+        ApiC[Container API Laravel]
+        MySQLC[(Container MySQL)]
+        RedisC[(Container Redis)]
+        MinIOC[(Container MinIO)]
+    end
+
+    DNS[DNS wildcard *.bindora.app] --> Nginx
+    Nginx --> AdminC
+    Nginx --> PublicC
+    Nginx --> ApiC
+    ApiC --> MySQLC
+    ApiC --> RedisC
+    ApiC --> MinIOC
+    ApiC -->|HTTPS| Sentry[Sentry externe]
+    ApiC -->|HTTPS| MailProvider[Resend/Brevo externe]
+    Backup[Script backup.sh] -.-> MySQLC
+    Backup -.-> MinIOC
+    Backup -.->|stockage externe| ExternalBackup[(Stockage backup externe)]

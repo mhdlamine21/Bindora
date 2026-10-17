@@ -1,0 +1,26 @@
+flowchart LR
+    Author([Author])
+    Editor([Editor])
+    Reviewer([Reviewer])
+    OrgAdmin([OrganizationAdmin])
+    Analyst([Analyst])
+    Visitor([PublicVisitor])
+    SuperAdmin([SuperAdmin])
+
+    Author --> UC1[Creer brouillon]
+    Author --> UC2[Soumettre en relecture]
+    Editor --> UC1
+    Editor --> UC2
+    Editor --> UC3[Publier contenu]
+    Reviewer --> UC4[Commenter relecture]
+    Reviewer --> UC5[Approuver ou demander modification]
+    OrgAdmin --> UC6[Gerer membres et roles]
+    OrgAdmin --> UC3
+    OrgAdmin --> UC7[Configurer organisation]
+    Analyst --> UC8[Consulter statistiques]
+    Visitor --> UC9[Consulter contenu publie]
+    Visitor --> UC10[Gerer preferences cookies]
+    SuperAdmin --> UC11[Administrer plateforme]
+
+    UC2 -.include.-> UC12[Verifier permissions workflow]
+    UC3 -.include.-> UC12

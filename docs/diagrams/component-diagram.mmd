@@ -1,0 +1,36 @@
+flowchart TB
+    subgraph Frontend
+        AdminWeb[admin-web Next.js]
+        PublicWeb[public-web Next.js]
+    end
+
+    subgraph API [apps/api Laravel]
+        Auth[Module Auth]
+        Tenancy[TenancyContext]
+        RBAC[Module RBAC/Policies]
+        Content[Module Content]
+        Workflow[ContentWorkflow]
+        Media[Module Media]
+        Notification[Module Notification]
+        Audit[Module Audit]
+    end
+
+    subgraph Infra
+        MySQL[(MySQL)]
+        Redis[(Redis)]
+        MinIO[(MinIO)]
+        Mail[Resend/Brevo]
+    end
+
+    AdminWeb -->|cookies Sanctum| Auth
+    PublicWeb -->|lecture seule| Content
+    Auth --> Tenancy
+    Content --> Tenancy
+    Content --> Workflow
+    Workflow --> Audit
+    Media --> Tenancy
+    Media --> MinIO
+    RBAC --> Tenancy
+    Notification --> Mail
+    API --> MySQL
+    API --> Redis

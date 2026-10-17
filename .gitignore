@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+vendor/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+.idea/
+.vscode/
+.phpunit.cache
+storage/*.key
+composer.phar
+*.tsbuildinfo
+.turbo/

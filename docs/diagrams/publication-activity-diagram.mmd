@@ -1,0 +1,12 @@
+flowchart TD
+    Start([Debut]) --> A[Author cree un brouillon]
+    A --> B[Author soumet en relecture]
+    B --> C{Reviewer evalue}
+    C -->|Modifications demandees| D[Author corrige]
+    D --> B
+    C -->|Approuve| E{OrgAdmin decide}
+    E -->|Publication immediate| F[Contenu publie]
+    E -->|Programmation| G[Contenu programme]
+    G --> H[Scheduler declenche a la date prevue]
+    H --> F
+    F --> End([Fin])

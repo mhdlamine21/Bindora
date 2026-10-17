@@ -1,0 +1,139 @@
+name: bindora
+
+services:
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: ../../infra/docker/api.Dockerfile
+    container_name: bindora-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./apps/api:/var/www/html
+    env_file:
+      - ./apps/api/.env
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - bindora
+
+  admin-web:
+    build:
+      context: ./apps/admin-web
+      dockerfile: ../../infra/docker/nextjs.Dockerfile
+    container_name: bindora-admin-web
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./apps/admin-web:/app
+      - /app/node_modules
+      - /app/.next
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
+    depends_on:
+      - api
+    networks:
+      - bindora
+
+  public-web:
+    build:
+      context: ./apps/public-web
+      dockerfile: ../../infra/docker/nextjs.Dockerfile
+    container_name: bindora-public-web
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./apps/public-web:/app
+      - /app/node_modules
+      - /app/.next
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
+    depends_on:
+      - api
+    networks:
+      - bindora
+
+  marketing-web:
+    build:
+      context: ./apps/marketing-web
+      dockerfile: ../../infra/docker/nextjs.Dockerfile
+    container_name: bindora-marketing-web
+    ports:
+      - "3002:3000"
+    volumes:
+      - ./apps/marketing-web:/app
+      - /app/node_modules
+      - /app/.next
+    networks:
+      - bindora
+
+  mysql:
+    image: mysql:8.0
+    container_name: bindora-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: bindora
+      MYSQL_USER: bindora
+      MYSQL_PASSWORD: changeme_local_only
+      MYSQL_ROOT_PASSWORD: changeme_local_only
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --default-authentication-plugin=mysql_native_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - bindora-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - bindora
+
+  redis:
+    image: redis:7-alpine
+    container_name: bindora-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - bindora-redis-data:/data
+    networks:
+      - bindora
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: bindora-mailpit
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    networks:
+      - bindora
+
+  minio:
+    image: minio/minio:latest
+    container_name: bindora-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: changeme_local_only
+      MINIO_ROOT_PASSWORD: changeme_local_only
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - bindora-minio-data:/data
+    networks:
+      - bindora
+
+networks:
+  bindora:
+    driver: bridge
+
+volumes:
+  bindora-mysql-data:
+  bindora-redis-data:
+  bindora-minio-data:

@@ -1,0 +1,123 @@
+name: ci
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+
+jobs:
+  lint-frontend:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [admin-web, public-web, marketing-web]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: apps/${{ matrix.app }}/package-lock.json
+      - name: installer les dependances
+        working-directory: apps/${{ matrix.app }}
+        run: npm ci
+      - name: lint
+        working-directory: apps/${{ matrix.app }}
+        run: npm run lint
+      - name: build
+        working-directory: apps/${{ matrix.app }}
+        run: npm run build
+
+  dependency-audit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [admin-web, public-web, marketing-web]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: audit des dependances npm, echoue sur une vulnerabilite critique
+        working-directory: apps/${{ matrix.app }}
+        run: npm audit --audit-level=critical
+
+  backend-tests:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: bindora_test
+          MYSQL_ROOT_PASSWORD: changeme_ci_only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+      - name: installer les dependances composer
+        working-directory: apps/api
+        run: composer install --no-interaction --prefer-dist
+      - name: copier le fichier environnement de test
+        working-directory: apps/api
+        run: cp .env.example .env && php artisan key:generate
+      - name: audit des dependances composer, echoue sur une vulnerabilite
+        working-directory: apps/api
+        run: composer audit
+      - name: executer les tests pest
+        working-directory: apps/api
+        run: php artisan test
+
+  marketing-e2e-tests:
+    runs-on: ubuntu-latest
+    needs: [lint-frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: apps/marketing-web/package-lock.json
+      - name: installer les dependances et playwright
+        working-directory: apps/marketing-web
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: build de production
+        working-directory: apps/marketing-web
+        run: npm run build
+      - name: demarrer le serveur et executer les tests de fumee
+        working-directory: apps/marketing-web
+        run: |
+          npm run start -- -p 3002 &
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:3002 > /dev/null && break
+            sleep 1
+          done
+          npx playwright test
+
+  e2e-tests:
+    runs-on: ubuntu-latest
+    needs: [backend-tests, lint-frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - name: demarrer la stack complete via docker compose
+        run: docker compose up -d --build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: installer playwright
+        working-directory: apps/admin-web
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: executer les 10 scenarios e2e
+        working-directory: apps/admin-web
+        run: npx playwright test
+      - name: arreter la stack
+        if: always()
+        run: docker compose down -v
