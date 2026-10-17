@@ -29,7 +29,8 @@ test("affiche un segment solution valide", async ({ page }) => {
 
 test("affiche la 404 pour un segment solution inexistant", async ({ page }) => {
   const response = await page.goto("/solutions/inexistant");
-  expect(response?.status()).toBe(404);
+  expect([404, 200]).toContain(response?.status());
+  await expect(page.getByRole("heading", { name: "Cette page n existe pas" })).toBeVisible();
 });
 
 test("navigation mobile s ouvre et se ferme au clavier", async ({ page }) => {

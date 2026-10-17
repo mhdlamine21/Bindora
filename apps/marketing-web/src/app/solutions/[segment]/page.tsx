@@ -10,6 +10,8 @@ interface PageProps {
   params: Promise<{ segment: string }>;
 }
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return solutions.map((solution) => ({ segment: solution.slug }));
 }
