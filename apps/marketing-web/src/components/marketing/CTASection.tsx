@@ -13,7 +13,7 @@ export function CTASection({ title, description, primaryLabel, primaryHref }: CT
       <h2 className="text-2xl font-medium text-white sm:text-3xl">{title}</h2>
       <p className="mx-auto mt-3 max-w-lg text-sm text-slate-300">{description}</p>
       <div className="mt-6 flex justify-center">
-        <Button href={primaryHref} className="bg-white text-ink hover:bg-slate-100">
+        <Button href={primaryHref} variant="light">
           {primaryLabel}
         </Button>
       </div>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-type ButtonVariant = "primary" | "secondary" | "ghost";
+type ButtonVariant = "primary" | "secondary" | "ghost" | "light";
 
 interface ButtonBaseProps {
   variant?: ButtonVariant;
@@ -24,13 +24,18 @@ interface ButtonAsButton extends ButtonBaseProps {
 type ButtonProps = ButtonAsLink | ButtonAsButton;
 
 const variantStyles: Record<ButtonVariant, string> = {
-  primary: "bg-indigo text-white hover:bg-indigo-dark",
-  secondary: "border border-border text-text-slate hover:bg-surface-light",
-  ghost: "text-text-slate hover:bg-surface-light",
+  primary:
+    "bg-[#3730A3] hover:bg-[#2E2A87] text-white shadow-sm hover:shadow active:scale-[0.99] font-medium border border-transparent",
+  secondary:
+    "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 hover:border-slate-400 shadow-sm active:scale-[0.99] font-medium",
+  ghost:
+    "text-slate-700 hover:bg-slate-100 hover:text-slate-900",
+  light:
+    "bg-white text-slate-950 hover:bg-slate-100 shadow-md hover:shadow-lg font-semibold border border-transparent active:scale-[0.99]",
 };
 
 const baseStyles =
-  "inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer select-none";
 
 // un seul composant pour les deux usages (lien de navigation ou action),
 // evite de dupliquer les styles entre next/link et un vrai bouton

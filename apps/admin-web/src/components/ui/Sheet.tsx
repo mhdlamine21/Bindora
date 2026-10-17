@@ -1,20 +1,21 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { X } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { X, Maximize2, Minimize2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface SheetProps {
   title: string;
   isOpen: boolean;
   onClose: () => void;
   children: React.ReactNode;
+  defaultExpanded?: boolean;
 }
 
-// garde le kanban visible derriere, jamais une navigation de page
-// complete, decision actee en specification d ecran
-export function Sheet({ title, isOpen, onClose, children }: SheetProps) {
+export function Sheet({ title, isOpen, onClose, children, defaultExpanded = false }: SheetProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<Element | null>(null);
+  const [isExpanded, setIsExpanded] = useState(defaultExpanded);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -37,31 +38,44 @@ export function Sheet({ title, isOpen, onClose, children }: SheetProps) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-ink/30">
+    <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-xs transition-opacity">
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="sheet-title"
         tabIndex={-1}
-        style={{ width: "var(--sheet-width)" }}
-        className="flex h-full max-w-full flex-col overflow-y-auto bg-white shadow-[var(--shadow-elevated)] focus:outline-none"
+        className={cn(
+          "flex h-full flex-col bg-white shadow-2xl transition-all duration-300 ease-in-out focus:outline-none",
+          isExpanded ? "w-full max-w-5xl" : "w-full sm:w-[540px] md:w-[680px]"
+        )}
       >
-        <div className="flex items-center justify-between border-b border-border px-6 py-4">
-          <h2 id="sheet-title" className="text-base font-medium text-ink">
+        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 bg-slate-50/60">
+          <h2 id="sheet-title" className="text-base font-semibold text-slate-900 truncate pr-4">
             {title}
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fermer"
-            className="rounded-md p-1.5 text-text-muted hover:bg-surface-light hover:text-ink"
-          >
-            <X size={18} aria-hidden="true" />
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsExpanded((prev) => !prev)}
+              aria-label={isExpanded ? "Reduire la vue" : "Agrandir l editeur"}
+              title={isExpanded ? "Reduire (largeur standard)" : "Agrandir (plein ecran Gutenberg)"}
+              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200/70 hover:text-slate-800 transition-colors cursor-pointer"
+            >
+              {isExpanded ? <Minimize2 size={17} aria-hidden="true" /> : <Maximize2 size={17} aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Fermer"
+              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200/70 hover:text-slate-800 transition-colors cursor-pointer"
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
-        <div className="flex-1 px-6 py-5">{children}</div>
+        <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
       </div>
     </div>
   );

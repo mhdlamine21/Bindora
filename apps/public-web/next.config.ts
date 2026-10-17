@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // sortie standalone necessaire pour infra/docker/nextjs.Dockerfile.prod,
-  // produit un serveur node autonome sans dependre de node_modules complet
-  output: "standalone",
+  // sortie standalone conditionnelle : activee en CI ou docker prod,
+  // desactivee en local pour permettre a next start et next dev de servir les assets statiques
+  output: process.env.NEXT_STANDALONE === "true" || process.env.CI === "true" ? "standalone" : undefined,
 };
 
 export default nextConfig;
