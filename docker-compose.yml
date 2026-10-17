@@ -119,7 +119,9 @@ services:
       - bindora
 
   minio:
-    image: quay.io/minio/minio:latest
+    build:
+      context: .
+      dockerfile: infra/docker/minio.Dockerfile
     container_name: bindora-minio
     restart: unless-stopped
     command: server /data --console-address ":9001"
