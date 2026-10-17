@@ -14,7 +14,15 @@ class SubdomainTenantResolver implements TenantResolver
 
     public function resolve(Request $request): ?Organization
     {
-        $slug = $this->extractSlug($request->getHost());
+        // Prend en priorite l entete Host transmis (y compris en tests/proxies),
+        // puis HTTP_HOST et enfin getHost()
+        $host = $request->header("X-Forwarded-Host")
+            ?? $request->header("X-Original-Host")
+            ?? $request->header("Host")
+            ?? $request->server->get("HTTP_HOST")
+            ?? $request->getHost();
+
+        $slug = $this->extractSlug((string) $host);
 
         if ($slug === null) {
             return null;
@@ -28,10 +36,13 @@ class SubdomainTenantResolver implements TenantResolver
 
     // extrait le sous domaine a partir du hote complet de la requete
     // institut-demo.bindora.test -> institut-demo
-    // retourne null si le hote n est pas un sous domaine du domaine racine
+    // gere les ports (:8000, :3000) et la casse
     private function extractSlug(string $host): ?string
     {
-        $suffix = "." . $this->rootDomain;
+        // Supprime le port eventuel
+        $host = preg_replace('/:\d+$/', '', strtolower(trim($host)));
+
+        $suffix = "." . strtolower(trim($this->rootDomain));
 
         if (! str_ends_with($host, $suffix)) {
             return null;
@@ -39,8 +50,8 @@ class SubdomainTenantResolver implements TenantResolver
 
         $slug = substr($host, 0, -strlen($suffix));
 
-        // le domaine admin n est jamais traite comme un slug d organisation
-        if ($slug === "" || $slug === "admin" || $slug === "api") {
+        // les sous-domaines reserves ne sont jamais traites comme des slugs
+        if ($slug === "" || $slug === "admin" || $slug === "api" || $slug === "www") {
             return null;
         }
 

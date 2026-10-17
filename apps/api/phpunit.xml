@@ -25,5 +25,6 @@
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
+        <env name="APP_ROOT_DOMAIN" value="bindora.test"/>
     </php>
 </phpunit>
