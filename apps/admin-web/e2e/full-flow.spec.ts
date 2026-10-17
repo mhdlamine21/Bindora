@@ -95,6 +95,21 @@ async function fetchInvitationLinkFromMailpit(page: Page, recipientEmail: string
 }
 
 test.describe.serial("parcours complet bindora", () => {
+  test.beforeEach(async ({ page }) => {
+    page.on("console", (msg) => {
+      if (msg.type() === "error" || msg.type() === "warning") {
+        console.log(`[PAGE ${msg.type().toUpperCase()}] ${msg.text()}`);
+      }
+    });
+    page.on("pageerror", (err) => console.log(`[PAGE ERROR] ${err.message}`));
+    page.on("response", async (res) => {
+      if (res.status() >= 400) {
+        const body = await res.text().catch(() => "");
+        console.log(`[HTTP ${res.status()}] ${res.url()} => ${body.slice(0, 300)}`);
+      }
+    });
+  });
+
   test("1. creer un compte", async ({ page }) => {
     await page.goto(`${ADMIN_URL}/register`);
     await page.fill("#name", "Admin E2E");
