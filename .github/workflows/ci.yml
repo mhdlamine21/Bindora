@@ -120,9 +120,10 @@ jobs:
         run: docker compose up -d --build
       - name: initialiser la base de donnees et la cle laravel
         run: |
-          for i in $(seq 1 45); do
-            docker compose exec -T api php artisan --version > /dev/null 2>&1 && break
-            echo "En attente du demarrage de l API..."
+          for i in $(seq 1 60); do
+            docker compose exec -T api php artisan --version > /dev/null 2>&1 && \
+            docker compose exec -T api php artisan db:show > /dev/null 2>&1 && break
+            echo "En attente de la base de donnees MySQL et de l API..."
             sleep 2
           done
           docker compose exec -T api php artisan key:generate --force
