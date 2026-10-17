@@ -63,6 +63,9 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.3"
+      - name: preparer les repertoires laravel
+        working-directory: apps/api
+        run: mkdir -p bootstrap/cache storage/framework/cache storage/framework/sessions storage/framework/views storage/logs
       - name: installer les dependances composer
         working-directory: apps/api
         run: composer install --no-interaction --prefer-dist

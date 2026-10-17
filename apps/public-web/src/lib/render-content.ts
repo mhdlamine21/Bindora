@@ -1,11 +1,10 @@
 import { generateHTML } from "@tiptap/html";
 import StarterKit from "@tiptap/starter-kit";
-import DOMPurify from "isomorphic-dompurify";
+import sanitizeHtml from "sanitize-html";
 
-// dette technique signalee en phase 6, fermee ici : convertit le contenu
-// tiptap stocke en json (decision actee au grill) en html, puis sanitize
-// strictement avant tout rendu public, protection xss explicite exigee
-// par le document initial
+// Convertit le contenu tiptap stocke en json en html, puis sanitize
+// strictement avant tout rendu public : protection xss serveur garantie
+// sans dependance jsdom fragile en ssr
 const ALLOWED_TAGS = [
   "p",
   "h1",
@@ -37,11 +36,10 @@ export function renderTiptapToSafeHtml(content: unknown): string {
     return "";
   }
 
-  // "a" reste dans la liste pour quand l extension tiptap link sera
-  // ajoutee a l editeur (pas encore le cas), aucun lien n est genere
-  // aujourd hui par contentwditor.tsx qui n utilise que starterkit
-  return DOMPurify.sanitize(rawHtml, {
-    ALLOWED_TAGS,
-    ALLOWED_ATTR: ["href"],
+  return sanitizeHtml(rawHtml, {
+    allowedTags: ALLOWED_TAGS,
+    allowedAttributes: {
+      a: ["href", "target", "rel"],
+    },
   });
 }

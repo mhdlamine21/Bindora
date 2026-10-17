@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" width="320" height="80">
+  <defs>
+    <linearGradient id="logoPrimary" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#2563eb" />
+    </linearGradient>
+    <linearGradient id="logoAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+  </defs>
+
+  <!-- Symbole B -->
+  <g transform="translate(10, 10)">
+    <rect x="0" y="0" width="60" height="60" rx="14" fill="#0f172a" stroke="#1e293b" stroke-width="1.5"/>
+    <rect x="18" y="15" width="8" height="30" rx="4" fill="url(#logoPrimary)"/>
+    <path d="M23 15 H36 C42 15 46 19 46 24 C46 29 42 32 36 32 H23" fill="none" stroke="url(#logoPrimary)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M23 32 H38 C44 32 48 36 48 41 C48 46 44 47 38 47 H23" fill="none" stroke="url(#logoAccent)" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="22" cy="32" r="3.5" fill="#f8fafc"/>
+  </g>
+
+  <!-- Nom de marque -->
+  <text x="86" y="44" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="800" fill="#f8fafc" letter-spacing="-0.5">
+    BINDORA
+  </text>
+
+  <!-- Tagline / Badge -->
+  <text x="88" y="60" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="600" fill="#94a3b8" letter-spacing="1.5">
+    MULTI-TENANT CMS
+  </text>
+</svg>
