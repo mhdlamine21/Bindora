@@ -20,7 +20,7 @@ export const pricingPlans: PricingPlan[] = [
   },
   {
     name: "Starter",
-    price: "—",
+    price: "-",
     description: "Pour une petite equipe editoriale qui publie regulierement.",
     features: ["1 organisation", "Jusqu a 10 membres", "Contenus illimites", "Mediatheque 5 Go"],
     cta: "Rejoindre la liste d attente",
@@ -28,7 +28,7 @@ export const pricingPlans: PricingPlan[] = [
   },
   {
     name: "Organisation",
-    price: "—",
+    price: "-",
     description: "Pour plusieurs equipes avec des roles et besoins varies.",
     features: [
       "1 organisation",

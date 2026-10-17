@@ -13,7 +13,7 @@ export function PricingCard({ plan }: { plan: PricingPlan }) {
     >
       <h3 className="text-sm font-medium text-ink">{plan.name}</h3>
       <p className="mt-3 text-3xl font-medium text-ink">
-        {plan.price === "—" || plan.price === "Sur devis" ? plan.price : `${plan.price} €`}
+        {plan.price === "-" || plan.price === "Sur devis" ? plan.price : `${plan.price} €`}
         {plan.period && <span className="text-sm text-text-muted"> / {plan.period}</span>}
       </p>
       <p className="mt-2 text-sm text-text-muted">{plan.description}</p>

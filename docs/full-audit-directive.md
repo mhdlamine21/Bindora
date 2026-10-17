@@ -1,4 +1,4 @@
-# Directive d'audit complet — Bindora CMS
+# Directive d'audit complet - Bindora CMS
 
 ## A qui s'adresse ce document
 
@@ -12,7 +12,7 @@ ne pouvait pas faire : executer, auditer, casser, et corriger.
 
 Ne fais aucune hypothese de confiance sur le code existant. Plusieurs bugs reels et
 non triviaux ont deja ete trouves apres coup dans ce projet (voir section 8) en
-cherchant activement plutot qu'en relisant passivement — pars du principe qu'il en
+cherchant activement plutot qu'en relisant passivement - pars du principe qu'il en
 reste d'autres.
 
 ## Comment travailler
@@ -32,7 +32,7 @@ reste d'autres.
 
 ---
 
-## Phase 0 — Ligne de base automatisee
+## Phase 0 - Ligne de base automatisee
 
 Avant tout audit manuel, etablis un etat des lieux factuel complet. Rien de ce qui
 suit ne doit etre devine ou suppose.
@@ -70,7 +70,7 @@ information utile, pas un echec de l'audit).
 
 ---
 
-## Phase 1 — Audit de securite
+## Phase 1 - Audit de securite
 
 Utilise le skill `/security-codeguard-agent` en mode le plus approfondi disponible,
 sur l'ensemble du depot (API Laravel + 3 apps Next.js). Ne te limite pas a son
@@ -78,7 +78,7 @@ execution par defaut : complete-le explicitement avec les points suivants, qui s
 specifiques a l'architecture de Bindora et pas forcement couverts generiquement par
 le skill.
 
-### 1.1 — Isolation multi-tenant (la zone la plus critique du projet)
+### 1.1 - Isolation multi-tenant (la zone la plus critique du projet)
 - Pour **chaque** ressource tenant-aware (Content, Category, Tag, MediaAsset,
   Membership, PrivacyRequest, CookieConsent), tente un acces cross-organisation par
   IDOR direct : connecte-toi dans l'organisation A, recupere l'ID numerique d'une
@@ -86,7 +86,7 @@ le skill.
   GET/PATCH/DELETE sur cet ID exact. Chaque tentative doit echouer en 404 (jamais
   403, pour ne pas confirmer l'existence de la ressource).
 - Verifie que `BelongsToOrganizationScope` est bien applique sur **tout nouveau
-  modele** cree depuis la derniere verification — grep `use BelongsToOrganization`
+  modele** cree depuis la derniere verification - grep `use BelongsToOrganization`
   dans `app/Models/` et compare avec la liste des tables ayant une colonne
   `organization_id` en migration. Un modele avec la colonne mais sans le trait est
   une faille silencieuse.
@@ -94,14 +94,14 @@ le skill.
   s'executer avant `SubstituteBindings` (deja corrige une fois dans ce projet,
   verifie que ca n'a pas regresse).
 
-### 1.2 — Mass assignment et exposition de donnees
+### 1.2 - Mass assignment et exposition de donnees
 - Pour chaque modele Eloquent, verifie que `$fillable` est une liste blanche stricte,
   jamais `$guarded = []`.
 - Pour chaque API Resource (`app/Http/Resources/`), verifie qu'aucun champ sensible
   (mot de passe, token, colonne interne) ne peut fuiter, y compris via une relation
   chargee (`whenLoaded`).
 
-### 1.3 — Fichiers et upload
+### 1.3 - Fichiers et upload
 - Tente d'uploader : un fichier executable renomme avec une extension autorisee, un
   fichier de taille exactement a la limite et juste au-dessus, un fichier avec un nom
   contenant des caracteres d'echappement de chemin (`../../etc/passwd`), un fichier
@@ -110,9 +110,9 @@ le skill.
 - Verifie qu'une URL signee MinIO expiree est bien refusee, pas seulement que
   l'application en genere une nouvelle.
 
-### 1.4 — Authentification et sessions
+### 1.4 - Authentification et sessions
 - Teste la reutilisation d'un token de reset password apres usage.
-- Teste la validite d'une session apres `DELETE /me` (anonymisation) — le cookie
+- Teste la validite d'une session apres `DELETE /me` (anonymisation) - le cookie
   doit etre immediatement invalide, pas seulement cote serveur applicatif mais
   verifie aussi cote cookie navigateur.
 - Teste le comportement si deux onglets sont connectes au meme compte et que l'un
@@ -122,7 +122,7 @@ le skill.
   (verifie que le champ absent du payload est aussi traite correctement, pas
   seulement le cas ou il est rempli).
 
-### 1.5 — Rate limiting en conditions reelles
+### 1.5 - Rate limiting en conditions reelles
 - Verifie que chaque limite chiffree dans `AppServiceProvider` est reellement
   atteignable et bloquante en conditions reelles (pas seulement testee en isolation
   Pest), y compris apres un redemarrage de Redis.
@@ -130,9 +130,9 @@ le skill.
   complete des routes dans `routes/api.php` et confirme explicitement, route par
   route, si une limite s'applique ou si son absence est justifiee.
 
-### 1.6 — En-tetes et transport
+### 1.6 - En-tetes et transport
 - Verifie la presence reelle des en-tetes de securite en production (HSTS,
-  X-Content-Type-Options, X-Frame-Options, Content-Security-Policy minimal) — ils ne
+  X-Content-Type-Options, X-Frame-Options, Content-Security-Policy minimal) - ils ne
   sont pas encore configures dans ce depot au moment de cet audit, a confirmer et a
   ajouter si absents.
 - Verifie que `URL::forceScheme("https")` et `trustProxies` fonctionnent reellement
@@ -141,7 +141,7 @@ le skill.
 
 ---
 
-## Phase 2 — Audit des cables orphelins
+## Phase 2 - Audit des cables orphelins
 
 C'est la categorie de bug qui a ete la plus frequente et la plus serieuse trouvee
 dans ce projet jusqu'ici : une capacite backend concue, parfois meme testee
@@ -154,7 +154,7 @@ laisses sans aucun bouton dans l'interface.
 Ne suppose pas que ce travail a ete fait correctement partout ailleurs. Fais-le
 systematiquement, dans les deux sens.
 
-### 2.1 — Backend vers backend
+### 2.1 - Backend vers backend
 1. Liste chaque methode publique de chaque modele dans `app/Models/`.
 2. Pour chacune, grep son utilisation dans `app/Http/Controllers/`. Si une methode
    n'est utilisee nulle part, determine si c'est une dette (a cabler) ou du code mort
@@ -167,7 +167,7 @@ systematiquement, dans les deux sens.
    (deny silencieux ou erreur), a tester explicitement en conditions reelles pour
    chaque controleur.
 
-### 2.2 — Backend vers frontend
+### 2.2 - Backend vers frontend
 1. Liste exhaustivement chaque route dans `routes/api.php` (methode + chemin).
 2. Pour chacune, grep son appel dans les trois `src/lib/api-client.ts` (admin-web,
    public-web, marketing-web n'en a pas besoin puisqu'il n'appelle pas l'API
@@ -177,19 +177,19 @@ systematiquement, dans les deux sens.
 3. Inversement, pour chaque fonction exportee par `api-client.ts`, confirme qu'elle
    correspond a une route reellement existante et au bon verbe HTTP.
 
-### 2.3 — Frontend vers ecran reel
+### 2.3 - Frontend vers ecran reel
 1. Liste chaque fonction de `api-client.ts` qui est appelee quelque part dans
    `src/app/`. Une fonction du client API jamais appelee depuis un composant de page
    est un signe qu'un ecran attendu n'existe pas.
 2. Pour chaque page de `admin-web/src/app/`, verifie qu'elle est reellement
-   atteignable depuis la navigation (Sidebar, lien, ou redirection) — pas seulement
+   atteignable depuis la navigation (Sidebar, lien, ou redirection) - pas seulement
    accessible en tapant l'URL a la main. Un ecran qui n'existe que si on connait son
    URL exacte est une capacite a moitie livree.
 3. Verifie specifiquement : la page `/settings` (suppression de compte et
    d'organisation) est-elle testee en E2E ? Elle ne l'etait pas au moment de la
    redaction de cette directive.
 
-### 2.4 — Coherence des variables d'environnement
+### 2.4 - Coherence des variables d'environnement
 1. Liste chaque variable lue via `env()` dans le code PHP et chaque variable lue via
    `process.env` dans le code TypeScript.
 2. Confirme que chacune est bien documentee dans `.env.example` (API) et dans les
@@ -200,13 +200,13 @@ systematiquement, dans les deux sens.
 
 ---
 
-## Phase 3 — Scenarios fonctionnels et cas limites
+## Phase 3 - Scenarios fonctionnels et cas limites
 
 Ecris un test automatise (Pest pour le backend, Playwright pour les parcours
 transverses) pour chaque scenario ci-dessous qui n'est pas deja couvert par la suite
 existante. Si un scenario revele un bug, corrige-le avant de passer au suivant.
 
-### 3.1 — Concurrence et double action
+### 3.1 - Concurrence et double action
 - Deux relecteurs approuvent le meme contenu au meme instant (requetes paralleles) :
   le second doit echouer proprement (transition deja effectuee), jamais creer un
   etat incoherent ni une double entree `workflow_actions`.
@@ -214,36 +214,36 @@ existante. Si un scenario revele un bug, corrige-le avant de passer au suivant.
 - Deux appels paralleles `DELETE /organizations` sur la meme organisation.
 - Un upload et une suppression du meme fichier quasi simultanes.
 
-### 3.2 — Matrice complete des protections "dernier administrateur"
+### 3.2 - Matrice complete des protections "dernier administrateur"
 Construis la matrice complete des chemins qui pourraient laisser une organisation
 sans administrateur, et verifie que chacun est bloque :
-- Retrait direct (`DELETE /memberships/{id}`) — deja teste.
-- Changement de role direct (`PATCH /memberships/{id}/role`) — deja teste.
+- Retrait direct (`DELETE /memberships/{id}`) - deja teste.
+- Changement de role direct (`PATCH /memberships/{id}/role`) - deja teste.
 - Un admin quitte lui-meme (`MembershipPolicy::leave`, methode presente mais verifie
-  si un endpoint l'expose reellement — sinon c'est un nouveau cas de cable orphelin).
-- Suppression de compte (`DELETE /me`) — deja teste.
+  si un endpoint l'expose reellement - sinon c'est un nouveau cas de cable orphelin).
+- Suppression de compte (`DELETE /me`) - deja teste.
 - Suppression d'organisation par un non-dernier-admin alors qu'un autre admin est
   retire au meme moment (ordre des operations).
 - Un admin est anonymise alors qu'il a des invitations en attente dans d'autres
   organisations ou il serait aussi le dernier admin potentiel une fois acceptees.
 
-### 3.3 — Invitations, cas non couverts
+### 3.3 - Invitations, cas non couverts
 - Inviter deux fois la meme adresse e-mail dans la meme organisation avant acceptation.
 - Inviter une adresse qui a deja un compte anonymise.
 - Accepter une invitation, puis qu'un administrateur retire ce membre immediatement
-  apres — que se passe-t-il si l'utilisateur a deja un onglet ouvert ?
+  apres - que se passe-t-il si l'utilisateur a deja un onglet ouvert ?
 - Un lien d'invitation est intercepte et utilise par quelqu'un d'autre que le
-  destinataire prevu (le jeton ne verifie pas l'identite du porteur) — est-ce
+  destinataire prevu (le jeton ne verifie pas l'identite du porteur) - est-ce
   acceptable au vu du modele de menace, ou faut-il lier le jeton a l'adresse e-mail
   saisie au moment de l'acceptation ?
 - Invitation expiree puis une nouvelle invitation envoyee a la meme adresse : les
   deux jetons coexistent-ils proprement ?
 
-### 3.4 — Workflow editorial, cas non couverts
+### 3.4 - Workflow editorial, cas non couverts
 - Tentative de transition directe vers un etat arbitraire via l'API, en contournant
   l'interface (`POST /contents/{id}/transition` avec un `to` qui saute des etapes).
 - Modification du contenu pendant qu'il est `scheduled`, puis declenchement de la
-  publication programmee — le contenu modifie est-il bien celui qui est publie ?
+  publication programmee - le contenu modifie est-il bien celui qui est publie ?
 - La publication programmee elle-meme : rien dans ce depot ne declenche encore
   automatiquement `scheduled -> published` a la date prevue (pas de Laravel
   Scheduler cable). Confirme si c'est le cas et, si oui, c'est un trou fonctionnel
@@ -253,15 +253,15 @@ sans administrateur, et verifie que chacun est bloque :
   comportement voulu et qu'il correspond a ce qui est code.
 - Suppression d'une categorie ou d'un tag utilise par des contenus existants.
 
-### 3.5 — Media, cas non couverts
+### 3.5 - Media, cas non couverts
 - Suppression (soft delete) d'un media encore reference comme `cover_image_path`
-  par un contenu publie — le site public casse-t-il proprement ou affiche-t-il une
+  par un contenu publie - le site public casse-t-il proprement ou affiche-t-il une
   image cassee silencieusement ?
 - Upload au moment exact ou le quota ou la limite de taille change (si applicable).
 - Media public sans alt_text cree directement en base (hors API) puis affiche sur le
-  site public — verifie le comportement de secours cote rendu.
+  site public - verifie le comportement de secours cote rendu.
 
-### 3.6 — Site public et cache
+### 3.6 - Site public et cache
 - Contenu publie puis repasse en brouillon : verifie qu'aucune version mise en cache
   (navigateur, CDN futur, `next: { revalidate: 60 }` deja en place) ne continue de le
   servir au-dela de la fenetre de revalidation. Documente la fenetre reelle
@@ -271,7 +271,7 @@ sans administrateur, et verifie que chacun est bloque :
 - Sitemap et robots.txt des 3 apps : verifie qu'ils repondent correctement une fois
   deployes derriere le Nginx fourni (chemins relatifs vs absolus).
 
-### 3.7 — Internationalisation et fuseaux horaires
+### 3.7 - Internationalisation et fuseaux horaires
 - Organisation configuree avec un `timezone` different d'UTC : verifie que
   `scheduled_at` et `published_at` sont bien interpretes et affiches dans le fuseau
   de l'organisation, pas celui du serveur, partout ou une date est montree
@@ -279,7 +279,7 @@ sans administrateur, et verifie que chacun est bloque :
 - Changement d'heure (DST) sur un fuseau qui le pratique : une publication
   programmee a 02h30 un jour de changement d'heure se comporte-t-elle correctement ?
 
-### 3.8 — Resilience et experience en echec
+### 3.8 - Resilience et experience en echec
 - API indisponible au chargement du dashboard, de la mediatheque, du Kanban : chaque
   ecran doit degrader proprement vers son `ErrorState`, jamais un ecran blanc ou une
   exception non interceptee visible.
@@ -288,7 +288,7 @@ sans administrateur, et verifie que chacun est bloque :
 - Soumission d'un formulaire avec une session expiree entre le chargement de la page
   et la soumission.
 
-### 3.9 — Accessibilite en conditions reelles
+### 3.9 - Accessibilite en conditions reelles
 - Passe un audit automatise (axe-core ou Lighthouse accessibilite) sur chaque route
   des 3 apps frontend, pas seulement une relecture de code.
 - Parcours clavier complet, sans souris, du flux complet : inscription -> creation
@@ -297,7 +297,7 @@ sans administrateur, et verifie que chacun est bloque :
 - Verifie le contraste reel (pas suppose) de `text-muted` (#64748B) sur
   `surface-light` (#F8FAFC) a la taille de police la plus petite utilisee.
 
-### 3.10 — Donnees a l'echelle
+### 3.10 - Donnees a l'echelle
 - Charge le Kanban avec plus de 20 contenus dans un seul statut (limite de
   pagination connue et deja documentee comme non geree) : confirme le comportement
   exact et corrige si c'est pire qu'un simple troncage silencieux.
@@ -307,7 +307,7 @@ sans administrateur, et verifie que chacun est bloque :
 
 ---
 
-## Phase 4 — Coherence inter-applications
+## Phase 4 - Coherence inter-applications
 
 - Les tokens de design (couleurs, rayons, ombres) sont dupliques dans les trois
   `globals.css`. Verifie qu'ils sont rigoureusement identiques aujourd'hui, et
@@ -322,7 +322,7 @@ sans administrateur, et verifie que chacun est bloque :
 
 ---
 
-## Phase 5 — Audit de la suite de tests elle-meme
+## Phase 5 - Audit de la suite de tests elle-meme
 
 Un audit ne doit pas se fier aveuglement aux tests existants.
 
@@ -339,7 +339,7 @@ Un audit ne doit pas se fier aveuglement aux tests existants.
 
 ---
 
-## Phase 6 — Documentation et promesses du depot
+## Phase 6 - Documentation et promesses du depot
 
 - Verifie chaque commande donnee dans le `README.md` racine et dans les README des
   sous-apps : execute-la telle quelle sur une machine propre, pas seulement en se
@@ -359,7 +359,7 @@ Un audit ne doit pas se fier aveuglement aux tests existants.
 Produis un document unique, structure ainsi, au fur et a mesure de l'audit :
 
 ```markdown
-# Rapport d'audit Bindora — [date]
+# Rapport d'audit Bindora - [date]
 
 ## Resume executif
 [3-5 lignes : nombre de problemes trouves par gravite, etat general]
