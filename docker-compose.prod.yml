@@ -73,11 +73,9 @@ services:
     networks: [bindora]
 
   minio:
-    build:
-      context: .
-      dockerfile: infra/docker/minio.Dockerfile
+    image: rclone/rclone:latest
     restart: unless-stopped
-    command: server /data --console-address ":9001"
+    command: serve s3 /data --addr=0.0.0.0:9000 --auth-key=${MINIO_KEY:-changeme_local_only},${MINIO_SECRET:-changeme_local_only} --vfs-cache-mode=writes
     env_file: .env
     volumes:
       - bindora-minio-prod-data:/data

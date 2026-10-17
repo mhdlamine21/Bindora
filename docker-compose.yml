@@ -119,18 +119,12 @@ services:
       - bindora
 
   minio:
-    build:
-      context: .
-      dockerfile: infra/docker/minio.Dockerfile
+    image: rclone/rclone:latest
     container_name: bindora-minio
     restart: unless-stopped
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: changeme_local_only
-      MINIO_ROOT_PASSWORD: changeme_local_only
+    command: serve s3 /data --addr=0.0.0.0:9000 --auth-key=changeme_local_only,changeme_local_only --vfs-cache-mode=writes
     ports:
       - "9000:9000"
-      - "9001:9001"
     volumes:
       - bindora-minio-data:/data
     networks:
