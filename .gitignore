@@ -16,3 +16,5 @@ composer.phar
 .turbo/
 test-results/
 playwright-report/
+PLAN_DE_COMMIT.md
+COMMIT_PLAN.md
