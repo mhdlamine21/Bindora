@@ -139,6 +139,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: restaurer les permissions des fichiers
+        run: sudo chown -R $USER:$USER .
       - name: installer playwright
         working-directory: apps/admin-web
         run: npm ci && npx playwright install --with-deps chromium
