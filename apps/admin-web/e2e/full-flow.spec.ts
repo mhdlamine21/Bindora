@@ -97,16 +97,25 @@ async function fetchInvitationLinkFromMailpit(page: Page, recipientEmail: string
 test.describe.serial("parcours complet bindora", () => {
   test.beforeEach(async ({ page }) => {
     page.on("console", (msg) => {
-      if (msg.type() === "error" || msg.type() === "warning") {
-        console.log(`[PAGE ${msg.type().toUpperCase()}] ${msg.text()}`);
+      const text = msg.text();
+      if (!text.includes("_next/hmr")) {
+        if (msg.type() === "error" || msg.type() === "warning") {
+          console.log(`[PAGE ${msg.type().toUpperCase()}] ${text}`);
+        }
       }
     });
-    page.on("pageerror", (err) => console.log(`[PAGE ERROR] ${err.message}`));
+    page.on("pageerror", (err) => {
+      if (!err.message.includes("_next/hmr")) {
+        console.log(`[PAGE ERROR] ${err.message}`);
+      }
+    });
     page.on("requestfailed", (req) => {
-      console.log(`[REQUEST FAILED] ${req.method()} ${req.url()} => ${req.failure()?.errorText}`);
+      if (!req.url().includes("_next/hmr")) {
+        console.log(`[REQUEST FAILED] ${req.method()} ${req.url()} => ${req.failure()?.errorText}`);
+      }
     });
     page.on("response", async (res) => {
-      if (res.status() >= 400) {
+      if (res.status() >= 400 && !res.url().includes("_next/hmr")) {
         const body = await res.text().catch(() => "");
         console.log(`[HTTP ${res.status()}] ${res.url()} => ${body.slice(0, 300)}`);
       }

@@ -23,10 +23,16 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: "*");
 
         $middleware->api(prepend: [
-            \Illuminate\Cookie\Middleware\EncryptCookies::class,
-            \Illuminate\Session\Middleware\StartSession::class,
-            \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
             \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
+        ]);
+
+        $middleware->validateCsrfTokens(except: [
+            "api/v1/auth/register",
+            "api/v1/auth/login",
+            "api/v1/auth/forgot-password",
+            "api/v1/auth/reset-password",
+            "api/v1/memberships/accept-invitation",
+            "api/v1/public/*",
         ]);
 
         $middleware->alias([

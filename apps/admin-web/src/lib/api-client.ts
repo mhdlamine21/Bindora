@@ -17,9 +17,13 @@ export class ApiError extends Error {
 // recupere le cookie csrf avant toute mutation, requis par sanctum
 // spa cookie authentication, appele une seule fois avant login/register
 async function ensureCsrfCookie(): Promise<void> {
-  await fetch(`${APP_URL}/sanctum/csrf-cookie`, {
-    credentials: "include",
-  });
+  try {
+    await fetch(`${APP_URL}/sanctum/csrf-cookie`, {
+      credentials: "include",
+    });
+  } catch (err) {
+    console.warn("CSRF cookie prefetch warning:", err);
+  }
 }
 
 function getCsrfTokenFromCookie(): string {
