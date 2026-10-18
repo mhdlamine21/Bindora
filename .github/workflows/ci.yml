@@ -128,11 +128,13 @@ jobs:
           done
           docker compose exec -T api php artisan key:generate --force
           docker compose exec -T api php artisan migrate:fresh --seed --force
+          docker compose restart api
       - name: attendre la disponibilite des interfaces web
         run: |
           for i in $(seq 1 45); do
             curl -sf http://api.bindora.test:8000/up > /dev/null 2>&1 && \
             curl -sf http://admin.bindora.test:3000 > /dev/null 2>&1 && \
+            curl -sf http://localhost:8025/api/v1/info > /dev/null 2>&1 && \
             curl -sf http://institut-demo-thies.bindora.test:3001 > /dev/null 2>&1 && break
             echo "En attente des services web..."
             sleep 2

@@ -469,7 +469,7 @@ export function ContentSheet({
 
               {isCreateMode ? (
                 <Button onClick={handleCreate} disabled={saving || !title || !slug} className="text-xs">
-                  {saving ? "Création..." : "Créer le brouillon"}
+                  {saving ? "Creation..." : "Creer le brouillon"}
                 </Button>
               ) : (
                 canEdit && (

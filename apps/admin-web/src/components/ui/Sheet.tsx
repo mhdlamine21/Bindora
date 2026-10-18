@@ -43,7 +43,7 @@ export function Sheet({ title, isOpen, onClose, children, defaultExpanded = fals
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="sheet-title"
+        aria-labelledby="sheet-dialog-title"
         tabIndex={-1}
         className={cn(
           "flex h-full flex-col bg-white shadow-2xl transition-all duration-300 ease-in-out focus:outline-none",
@@ -51,7 +51,7 @@ export function Sheet({ title, isOpen, onClose, children, defaultExpanded = fals
         )}
       >
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 bg-slate-50/60">
-          <h2 id="sheet-title" className="text-base font-semibold text-slate-900 truncate pr-4">
+          <h2 id="sheet-dialog-title" className="text-base font-semibold text-slate-900 truncate pr-4">
             {title}
           </h2>
           <div className="flex items-center gap-1.5 shrink-0">

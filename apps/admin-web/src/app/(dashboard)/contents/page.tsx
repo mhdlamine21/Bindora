@@ -172,10 +172,10 @@ export default function ContentsPage() {
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-[#2E2A87] hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo px-4 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-indigo-dark hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer"
         >
           <Plus size={17} aria-hidden="true" />
-          <span>Nouvel article</span>
+          <span>Nouveau</span>
         </button>
       </div>
 

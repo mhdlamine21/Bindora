@@ -102,6 +102,9 @@ test.describe.serial("parcours complet bindora", () => {
       }
     });
     page.on("pageerror", (err) => console.log(`[PAGE ERROR] ${err.message}`));
+    page.on("requestfailed", (req) => {
+      console.log(`[REQUEST FAILED] ${req.method()} ${req.url()} => ${req.failure()?.errorText}`);
+    });
     page.on("response", async (res) => {
       if (res.status() >= 400) {
         const body = await res.text().catch(() => "");
@@ -117,6 +120,12 @@ test.describe.serial("parcours complet bindora", () => {
     await page.fill("#password", password);
     await page.fill("#password_confirmation", password);
     await page.click('button[type="submit"]');
+
+    // Diagnostic proactif : si une alerte d erreur serveur s affiche, on la loggue immediatement
+    const alertLocator = page.locator('[role="alert"]');
+    if (await alertLocator.isVisible().catch(() => false)) {
+      console.log(`[REGISTER ERROR MESSAGE] ${await alertLocator.textContent()}`);
+    }
 
     await expect(page.getByText("Verifiez votre boite e-mail")).toBeVisible();
   });

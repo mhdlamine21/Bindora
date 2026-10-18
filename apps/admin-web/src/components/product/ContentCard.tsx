@@ -82,7 +82,7 @@ export function ContentCard({ content, myRole, onOpen, onMove }: ContentCardProp
                 </option>
                 {allowedTransitions.map((status) => (
                   <option key={status} value={status}>
-                    → Vers {STATUS_LABELS[status]}
+                    Deplacer vers {STATUS_LABELS[status]}
                   </option>
                 ))}
               </select>

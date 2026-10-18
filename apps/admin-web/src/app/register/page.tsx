@@ -30,6 +30,7 @@ export default function RegisterPage() {
       // directement vers le dashboard, exigence du workflow d auth
       setSuccessMessage(response.message);
     } catch (error) {
+      console.error("Erreur enregistrement:", error);
       if (error instanceof ApiError) {
         setServerError(error.message);
       } else {
