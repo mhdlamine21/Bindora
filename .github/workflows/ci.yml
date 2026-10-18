@@ -111,6 +111,11 @@ jobs:
     needs: [backend-tests, lint-frontend]
     steps:
       - uses: actions/checkout@v4
+      - name: identifier le commit teste
+        run: |
+          echo "commit teste : $GITHUB_SHA (ref : $GITHUB_REF, evenement : $GITHUB_EVENT_NAME)"
+          git log -1 --format='%h %s'
+          grep -c gotoReady apps/admin-web/e2e/full-flow.spec.ts || true
       - name: configurer les sous-domaines dans le fichier hosts
         run: |
           echo "127.0.0.1 admin.bindora.test api.bindora.test e2e-tenant.bindora.test institut-demo-thies.bindora.test association-jappo.bindora.test bindora.test" | sudo tee -a /etc/hosts
@@ -165,6 +170,25 @@ jobs:
       - name: executer les 10 scenarios e2e
         working-directory: apps/admin-web
         run: npx playwright test
+      - name: logs des conteneurs en cas d echec
+        if: failure()
+        run: |
+          docker compose ps
+          echo "===== api ====="
+          docker compose logs --tail=150 api
+          echo "===== admin-web ====="
+          docker compose logs --tail=100 admin-web
+          echo "===== mailpit ====="
+          docker compose logs --tail=30 mailpit
+          echo "===== laravel.log ====="
+          docker compose exec -T api sh -c 'tail -n 80 storage/logs/laravel.log 2>/dev/null' || true
+      - name: archiver les traces playwright
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: apps/admin-web/test-results/
+          if-no-files-found: ignore
       - name: arreter la stack
         if: always()
         run: docker compose down -v
