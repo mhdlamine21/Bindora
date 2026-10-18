@@ -25,6 +25,15 @@ const password = "MotDePasseE2E2026";
 const reviewerPassword = "MotDePasseReviewer2026";
 const articleTitle = `Article E2E ${timestamp}`;
 
+
+// attend que react ait hydrate la page avant toute interaction : sans cela, un
+// clic sur un formulaire pendant la compilation a la demande de next dev
+// declenche une soumission native (rechargement) et non le handler react
+async function gotoReady(page: Page, url: string): Promise<void> {
+  await page.goto(url);
+  await page.waitForSelector('html[data-hydrated="true"]', { timeout: 30000 });
+}
+
 async function verifyEmailFromMailpit(page: Page, recipientEmail: string): Promise<void> {
   const request = page.request;
 
@@ -123,7 +132,7 @@ test.describe.serial("parcours complet bindora", () => {
   });
 
   test("1. creer un compte", async ({ page }) => {
-    await page.goto(`${ADMIN_URL}/register`);
+    await gotoReady(page, `${ADMIN_URL}/register`);
     await page.fill("#name", "Admin E2E");
     await page.fill("#email", adminEmail);
     await page.fill("#password", password);
@@ -150,19 +159,19 @@ test.describe.serial("parcours complet bindora", () => {
   });
 
   test("2. creer une organisation", async ({ page }) => {
-    await page.goto(`${ADMIN_URL}/login`);
+    await gotoReady(page, `${ADMIN_URL}/login`);
     await page.fill("#email", adminEmail);
     await page.fill("#password", password);
     await page.click('button[type="submit"]');
 
     await page.waitForURL((url) => url.pathname.includes("onboarding") || url.pathname === "/");
     if (!page.url().includes("/onboarding")) {
-      await page.goto(`${ADMIN_URL}/onboarding`);
+      await gotoReady(page, `${ADMIN_URL}/onboarding`);
     }
 
     // Valide l adresse e-mail recue sur mailpit pour satisfaire le middleware verified
     await verifyEmailFromMailpit(page, adminEmail);
-    await page.goto(`${ADMIN_URL}/onboarding`);
+    await gotoReady(page, `${ADMIN_URL}/onboarding`);
 
     await page.fill("#name", "Institut E2E");
     await page.fill("#slug", orgSlug);
@@ -173,7 +182,7 @@ test.describe.serial("parcours complet bindora", () => {
   });
 
   test("3. creer un article", async ({ page }) => {
-    await page.goto(`${ADMIN_URL}/contents`);
+    await gotoReady(page, `${ADMIN_URL}/contents`);
     await page.click('button:has-text("Nouveau")');
 
     await expect(page.getByRole("dialog")).toBeVisible();
@@ -186,7 +195,7 @@ test.describe.serial("parcours complet bindora", () => {
   });
 
   test("4. soumettre a relecture", async ({ page }) => {
-    await page.goto(`${ADMIN_URL}/contents`);
+    await gotoReady(page, `${ADMIN_URL}/contents`);
 
     const card = page.locator("div", { hasText: articleTitle }).last();
     await card.locator("select").selectOption({ label: "Deplacer vers Relecture" });
@@ -195,7 +204,7 @@ test.describe.serial("parcours complet bindora", () => {
   });
 
   test("5. valider avec un compte reviewer", async ({ page, browser }) => {
-    await page.goto(`${ADMIN_URL}/members`);
+    await gotoReady(page, `${ADMIN_URL}/members`);
     await page.click('button:has-text("Inviter un membre")');
     await page.fill("#invite-email", reviewerEmail);
     await page.selectOption("#invite-role", "reviewer");
@@ -208,7 +217,7 @@ test.describe.serial("parcours complet bindora", () => {
     const reviewerContext = await browser.newContext();
     const reviewerPage = await reviewerContext.newPage();
 
-    await reviewerPage.goto(invitationLink);
+    await gotoReady(reviewerPage, invitationLink);
     await reviewerPage.fill("#password", reviewerPassword);
     await reviewerPage.fill("#password_confirmation", reviewerPassword);
     await reviewerPage.click('button:has-text("Rejoindre l organisation")');
@@ -219,7 +228,7 @@ test.describe.serial("parcours complet bindora", () => {
     await reviewerPage.click('button[type="submit"]');
 
     await reviewerPage.waitForURL(ADMIN_URL + "/");
-    await reviewerPage.goto(`${ADMIN_URL}/contents`);
+    await gotoReady(reviewerPage, `${ADMIN_URL}/contents`);
 
     const card = reviewerPage.locator("div", { hasText: articleTitle }).last();
     await card.locator("select").selectOption({ label: "Deplacer vers Approuve" });
@@ -230,7 +239,7 @@ test.describe.serial("parcours complet bindora", () => {
   });
 
   test("6. publier avec admin", async ({ page }) => {
-    await page.goto(`${ADMIN_URL}/contents`);
+    await gotoReady(page, `${ADMIN_URL}/contents`);
 
     const card = page.locator("div", { hasText: articleTitle }).last();
     await card.locator("select").selectOption({ label: "Deplacer vers Publie" });
@@ -239,20 +248,20 @@ test.describe.serial("parcours complet bindora", () => {
   });
 
   test("7. verifier l apparition sur le site public", async ({ page }) => {
-    await page.goto(`${PUBLIC_URL}`);
+    await gotoReady(page, `${PUBLIC_URL}`);
     await expect(page.getByText(articleTitle)).toBeVisible();
   });
 
   test("8. isolation cross-tenant depuis un autre sous domaine", async ({ page }) => {
-    await page.goto("http://association-jappo.bindora.test:3001");
+    await gotoReady(page, "http://association-jappo.bindora.test:3001");
     await expect(page.getByText(articleTitle)).not.toBeVisible();
   });
 
   test("9. modifier le choix cookies", async ({ page }) => {
-    await page.goto(PUBLIC_URL);
+    await gotoReady(page, PUBLIC_URL);
     await page.getByRole("button", { name: /Refuser/ }).click();
 
-    await page.goto(`${PUBLIC_URL}/cookie-preferences`);
+    await gotoReady(page, `${PUBLIC_URL}/cookie-preferences`);
     const analyticsCheckbox = page.locator('input[type="checkbox"]').nth(1);
     await analyticsCheckbox.check();
     await page.getByRole("button", { name: "Enregistrer mes preferences" }).click();
@@ -261,7 +270,7 @@ test.describe.serial("parcours complet bindora", () => {
   });
 
   test("10. soumettre une demande privacy fictive", async ({ page }) => {
-    await page.goto(`${PUBLIC_URL}/privacy-request`);
+    await gotoReady(page, `${PUBLIC_URL}/privacy-request`);
     await page.fill("#email", "visiteur-e2e@example.test");
     await page.selectOption("#type", "deletion");
     await page.getByRole("button", { name: "Envoyer ma demande" }).click();

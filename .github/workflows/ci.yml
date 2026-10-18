@@ -139,6 +139,21 @@ jobs:
             echo "En attente des services web..."
             sleep 2
           done
+      - name: prechauffer les routes next dev
+        run: |
+          for url in \
+            http://admin.bindora.test:3000/register \
+            http://admin.bindora.test:3000/login \
+            http://admin.bindora.test:3000/onboarding \
+            http://admin.bindora.test:3000/contents \
+            http://admin.bindora.test:3000/members \
+            http://admin.bindora.test:3000/accept-invitation \
+            http://admin.bindora.test:3000/ \
+            http://e2e-tenant.bindora.test:3001/ \
+            http://e2e-tenant.bindora.test:3001/cookie-preferences \
+            http://e2e-tenant.bindora.test:3001/privacy-request ; do
+            curl -s -o /dev/null --max-time 90 -w "%{http_code} $url\n" "$url" || echo "echec prechauffage $url"
+          done
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
