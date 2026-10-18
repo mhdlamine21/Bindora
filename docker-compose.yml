@@ -16,6 +16,8 @@ services:
         required: false
       - path: ./apps/api/.env.example
         required: false
+    environment:
+      - PHP_CLI_SERVER_WORKERS=4
     depends_on:
       mysql:
         condition: service_healthy

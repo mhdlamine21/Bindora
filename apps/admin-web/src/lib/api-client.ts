@@ -20,6 +20,7 @@ async function ensureCsrfCookie(): Promise<void> {
   try {
     await fetch(`${APP_URL}/sanctum/csrf-cookie`, {
       credentials: "include",
+      signal: AbortSignal.timeout(3000),
     });
   } catch (err) {
     console.warn("CSRF cookie prefetch warning:", err);
@@ -84,7 +85,7 @@ export const authApi = {
     apiRequest<{ message: string; data: AuthUser }>(
       "/auth/register",
       { method: "POST", body: JSON.stringify(input) },
-      true
+      false
     ),
 
   login: (input: { email: string; password: string }) =>

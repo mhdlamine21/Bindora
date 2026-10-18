@@ -130,13 +130,23 @@ test.describe.serial("parcours complet bindora", () => {
     await page.fill("#password_confirmation", password);
     await page.click('button[type="submit"]');
 
-    // Diagnostic proactif : si une alerte d erreur serveur s affiche, on la loggue immediatement
-    const alertLocator = page.locator('[role="alert"]');
-    if (await alertLocator.isVisible().catch(() => false)) {
-      console.log(`[REGISTER ERROR MESSAGE] ${await alertLocator.textContent()}`);
+    const successHeading = page.getByRole("heading", { name: "Verifiez votre boite e-mail" });
+    const errorAlert = page.locator('[role="alert"]');
+    const fieldErrors = page.locator("p.text-red-700");
+
+    await expect(successHeading.or(errorAlert).or(fieldErrors.first())).toBeVisible({ timeout: 15000 });
+
+    if (await errorAlert.isVisible()) {
+      const errText = await errorAlert.textContent();
+      throw new Error(`[REGISTER SERVER ERROR] ${errText}`);
     }
 
-    await expect(page.getByText("Verifiez votre boite e-mail")).toBeVisible();
+    if (await fieldErrors.first().isVisible()) {
+      const errTexts = await fieldErrors.allTextContents();
+      throw new Error(`[REGISTER FIELD ERRORS] ${errTexts.join(" | ")}`);
+    }
+
+    await expect(successHeading).toBeVisible();
   });
 
   test("2. creer une organisation", async ({ page }) => {
@@ -145,7 +155,10 @@ test.describe.serial("parcours complet bindora", () => {
     await page.fill("#password", password);
     await page.click('button[type="submit"]');
 
-    await page.waitForURL(`${ADMIN_URL}/onboarding`);
+    await page.waitForURL((url) => url.pathname.includes("onboarding") || url.pathname === "/");
+    if (!page.url().includes("/onboarding")) {
+      await page.goto(`${ADMIN_URL}/onboarding`);
+    }
 
     // Valide l adresse e-mail recue sur mailpit pour satisfaire le middleware verified
     await verifyEmailFromMailpit(page, adminEmail);

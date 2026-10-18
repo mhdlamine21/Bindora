@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { FileEdit, Eye, CheckCircle2 } from "lucide-react";
 import { contentsApi, ApiError } from "@/lib/api-client";
 import { MetricCard } from "@/components/ui/MetricCard";
@@ -21,6 +22,7 @@ type DashboardState =
   | { kind: "ready"; counts: Counts };
 
 export default function DashboardPage() {
+  const router = useRouter();
   const [state, setState] = useState<DashboardState>({ kind: "loading" });
 
   useEffect(() => {
@@ -51,6 +53,7 @@ export default function DashboardPage() {
         // distingue ce cas d une vraie erreur pour guider l utilisateur
         if (error instanceof ApiError && error.status === 404) {
           setState({ kind: "no-organization" });
+          router.replace("/onboarding");
         } else {
           setState({ kind: "error" });
         }
@@ -62,7 +65,7 @@ export default function DashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [router]);
 
   if (state.kind === "loading") {
     return (
