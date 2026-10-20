@@ -144,7 +144,7 @@ jobs:
             echo "En attente des services web..."
             sleep 2
           done
-      - name: prechauffer les routes next dev
+      - name: prechauffer les routes et bundles js next dev
         run: |
           for url in \
             http://admin.bindora.test:3000/register \
@@ -157,7 +157,12 @@ jobs:
             http://e2e-tenant.bindora.test:3001/ \
             http://e2e-tenant.bindora.test:3001/cookie-preferences \
             http://e2e-tenant.bindora.test:3001/privacy-request ; do
-            curl -s -o /dev/null --max-time 90 -w "%{http_code} $url\n" "$url" || echo "echec prechauffage $url"
+            echo "Prechauffage $url..."
+            html=$(curl -s --max-time 90 "$url" || echo "")
+            base=$(echo "$url" | awk -F/ '{print $1"//"$3}')
+            echo "$html" | grep -oE '/_next/static/[^" >]+' | sort -u | while read -r chunk ; do
+              curl -s -o /dev/null --max-time 30 "$base$chunk" || true
+            done
           done
       - uses: actions/setup-node@v4
         with:

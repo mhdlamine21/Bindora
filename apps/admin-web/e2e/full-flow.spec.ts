@@ -30,8 +30,17 @@ const articleTitle = `Article E2E ${timestamp}`;
 // clic sur un formulaire pendant la compilation a la demande de next dev
 // declenche une soumission native (rechargement) et non le handler react
 async function gotoReady(page: Page, url: string): Promise<void> {
-  await page.goto(url);
-  await page.waitForSelector('html[data-hydrated="true"]', { timeout: 30000 });
+  const t0 = Date.now();
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(
+    () => document.documentElement.dataset.hydrated === "true",
+    null,
+    { timeout: 45000 }
+  );
+  const elapsed = Date.now() - t0;
+  if (elapsed > 3000) {
+    console.log(`[PERF] gotoReady(${url}) hydrate en ${elapsed}ms`);
+  }
 }
 
 async function verifyEmailFromMailpit(page: Page, recipientEmail: string): Promise<void> {
