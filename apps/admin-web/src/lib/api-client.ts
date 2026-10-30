@@ -311,7 +311,13 @@ export const contentsApi = {
 
   get: (id: number) => apiRequest<{ data: Content }>(`/contents/${id}`),
 
-  create: (input: { type: string; title: string; slug: string; excerpt?: string }) =>
+  create: (input: {
+    type: string;
+    title: string;
+    slug: string;
+    excerpt?: string;
+    content?: unknown;
+  }) =>
     apiRequest<{ message: string; data: Content }>(
       "/contents",
       { method: "POST", body: JSON.stringify(input) },

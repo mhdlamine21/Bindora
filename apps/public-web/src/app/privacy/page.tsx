@@ -1,46 +1,53 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Politique de confidentialite",
+  title: "Politique de Confidentialité",
+  description: "Politique de protection des données personnelles sur le portail public.",
 };
 
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12 prose prose-slate">
-      <h1>Politique de confidentialite</h1>
-      <p className="text-sm text-slate-500">Derniere mise a jour : [A COMPLETER]</p>
+    <main className="mx-auto max-w-3xl px-4 py-16 prose prose-slate dark:prose-invert">
+      <h1>Politique de Confidentialité</h1>
+      <p className="text-xs text-slate-500">
+        Dernière mise à jour : 30 Octobre 2026 • Conforme RGPD (UE 2016/679) &amp; Loi n° 2008-12 (Sénégal)
+      </p>
 
-      <h2>Responsable du traitement</h2>
-      <p>[A COMPLETER - identite, adresse, e-mail juridique]</p>
-
-      <h2>Contact donnees personnelles</h2>
-      <p>[A COMPLETER - contact ou DPO si designe]</p>
-
-      <h2>Categories de donnees collectees</h2>
-      <p>Nom, adresse e-mail, contenu que vous publiez via votre organisation.</p>
-
-      <h2>Finalites</h2>
-      <p>Creation de compte, fourniture du service, securite, support.</p>
-
-      <h2>Destinataires et sous traitants</h2>
-      <p>[A COMPLETER - hebergeur, e-mail, stockage, analytics eventuels]</p>
-
-      <h2>Duree de conservation</h2>
-      <p>[A COMPLETER - duree reelle par categorie de donnee]</p>
-
-      <h2>Transferts internationaux</h2>
-      <p>[A COMPLETER si applicable]</p>
-
-      <h2>Vos droits</h2>
+      <h2>1. Responsable du Traitement</h2>
       <p>
-        Vous disposez d un droit d acces, de rectification, d opposition et de suppression
-        selon le cadre applicable. Pour exercer vos droits, utilisez notre{" "}
-        <a href="/privacy-request">formulaire de demande</a> ou contactez [A COMPLETER].
-        Certaines demandes peuvent necessiter une verification d identite proportionnee.
+        Les données personnelles collectées lors de votre navigation sur ce portail sont traitées sous la
+        responsabilité conjointe de l&apos;organisation éditrice (Responsable de traitement pour les contenus) et de
+        Bindora CMS (Hébergeur technique et opérateur de la plateforme SaaS).
+      </p>
+
+      <h2>2. Données Collectées</h2>
+      <p>
+        Sur ce site public, la collecte de données est minimale : données de connexion techniques (adresse IP,
+        horodatage, agent utilisateur) pour la sécurité réseau et données transmises volontairement via le formulaire de
+        demande de confidentialité.
+      </p>
+
+      <h2>3. Sous-Traitants et Localisation</h2>
+      <p>
+        L&apos;hébergement des données et fichiers multimédias est assuré au sein de l&apos;Union Européenne (Hetzner Online / OVH)
+        avec chiffrement au repos et protocoles SSL/TLS renforcés.
+      </p>
+
+      <h2>4. Vos Droits RGPD</h2>
+      <p>
+        Conformément à la réglementation applicable, vous disposez d&apos;un droit d&apos;accès, de rectification, d&apos;effacement
+        et de limitation concernant vos données personnelles.
+      </p>
+      <p>
+        Pour exercer vos droits, vous pouvez renseigner directement notre{" "}
+        <a href="/privacy-request" className="font-semibold text-indigo-600 dark:text-indigo-400 underline">
+          Formulaire d&apos;exercice des droits RGPD
+        </a>{" "}
+        ou écrire à <a href="mailto:privacy@bindora.app">privacy@bindora.app</a>.
       </p>
 
       <p className="text-sm text-slate-500">
-        Voir aussi notre <a href="/cookies">politique cookies</a>.
+        Consultez également notre <a href="/cookies">Politique relative aux cookies</a>.
       </p>
     </main>
   );

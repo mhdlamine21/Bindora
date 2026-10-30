@@ -1,27 +1,75 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+@variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-ink: #0F172A;
+  --color-indigo: #3730A3;
+  --color-indigo-dark: #2E2A87;
+  --color-published: #059669;
+  --color-surface-warm: #FAFAF9;
+  --color-surface-light: #F8FAFC;
+  --color-text-slate: #334155;
+  --color-text-muted: #64748B;
+  --color-border: #E2E8F0;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --shadow-subtle: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-medium: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --shadow-elevated: 0 12px 32px rgba(15, 23, 42, 0.10);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+.dark {
+  --color-ink: #F8FAFC;
+  --color-indigo: #6366F1;
+  --color-indigo-dark: #4F46E5;
+  --color-published: #10B981;
+  --color-surface-warm: #090D16;
+  --color-surface-light: #0F172A;
+  --color-text-slate: #CBD5E1;
+  --color-text-muted: #94A3B8;
+  --color-border: #1E293B;
+
+  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-medium: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.6);
+}
+
+@theme {
+  --color-ink: #0F172A;
+  --color-indigo: #3730A3;
+  --color-indigo-dark: #2E2A87;
+  --color-published: #059669;
+  --color-surface-warm: #FAFAF9;
+  --color-surface-light: #F8FAFC;
+  --color-text-slate: #334155;
+  --color-text-muted: #64748B;
+  --color-border: #E2E8F0;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+body {
+  background: var(--color-surface-warm);
+  color: var(--color-ink);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+:focus-visible {
+  outline: 2px solid var(--color-indigo);
+  outline-offset: 2px;
 }

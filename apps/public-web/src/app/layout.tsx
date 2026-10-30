@@ -17,6 +17,14 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: { default: "Bindora", template: "%s - Bindora" },
   description: "Site public genere par Bindora CMS.",
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/bindora-icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    apple: "/bindora-icon.svg",
+  },
 };
 
 export default function RootLayout({

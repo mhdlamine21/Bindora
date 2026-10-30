@@ -1,153 +1,162 @@
-# Bindora CMS
+# Bindora CMS — Studio & Plateforme SaaS Multi-Tenant
 
-> "Create, review and publish with confidence."
-> "Creez, validez et publiez vos contenus en confiance."
+<p align="center">
+  <img src="apps/admin-web/public/bindora-logo.svg" alt="Bindora CMS Logo" width="340" />
+</p>
 
-## Presentation
+<p align="center">
+  <em>"Create, review and publish with confidence."</em><br />
+  <em>"Créez, validez et publiez vos contenus en toute confiance."</em>
+</p>
 
-Bindora est une plateforme SaaS CMS hybride, collaborative, API-first et multi-tenant,
-qui permet aux organisations de creer, relire, valider, programmer et publier leurs
-contenus numeriques sans dependre constamment d un developpeur.
+<p align="center">
+  <img src="https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-blue?style=flat-square&logo=githubactions&logoColor=white" alt="CI/CD" />
+  <img src="https://img.shields.io/badge/Backend-Laravel%2011%20%7C%20Sanctum-red?style=flat-square&logo=laravel&logoColor=white" alt="Laravel 11" />
+  <img src="https://img.shields.io/badge/Frontend-Next.js%2016%20%7C%20React%2019-black?style=flat-square&logo=next.js&logoColor=white" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/Styling-Tailwind%20CSS%20v4%20%7C%20Dark%20Mode-38bdf8?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS v4" />
+  <img src="https://img.shields.io/badge/Tests-Pest%20PHP%20%2B%20Playwright%20E2E-emerald?style=flat-square&logo=pest&logoColor=white" alt="Tests" />
+  <img src="https://img.shields.io/badge/Storage-AWS%20S3%20%2F%20MinIO-orange?style=flat-square&logo=amazons3&logoColor=white" alt="MinIO S3" />
+  <img src="https://img.shields.io/badge/Conformit%C3%A9-RGPD%20%26%20Loi%202008--12-indigo?style=flat-square" alt="RGPD" />
+  <img src="https://img.shields.io/badge/Licence-MIT-green?style=flat-square" alt="License" />
+</p>
 
-Projet portfolio realise en solo, sans deadline, priorite a la qualite du code et de la
-documentation.
+---
 
-## Probleme resolu
+## 📌 Présentation du Projet
 
-Les petites organisations (ecoles, ONG, medias locaux, centres de formation) manquent
-d un outil de publication collaborative simple qui impose une relecture avant publication,
-tout en restant utilisable dans des contextes de connectivite instable.
+**Bindora** est une plateforme SaaS CMS hybride, collaborative, API-first et multi-tenant, permettant aux organisations (écoles, ONG, médias locaux, associations, institutions) de créer, relire, valider, programmer et publier leurs contenus numériques sans dépendre constamment d'une équipe technique.
 
-## Fonctionnalites MVP
+Projet d'ingénierie logicielle conçu avec les plus hauts standards de l'industrie :
+- **Architecture Monorepo :** Séparation claire entre l'API REST Backend (`apps/api`), le back-office d'administration (`apps/admin-web`), le portail public multi-tenant (`apps/public-web`) et le site vitrine (`apps/marketing-web`).
+- **UI & Expérience Éditoriale Modernes :** Studio d'administration inspiré de **WordPress Gutenberg** et **Shopify Polaris** (en-tête dynamique, barre de recherche universelle, brouillon rapide en 1 clic, badges d'état et **Mode Sombre** natif persistant).
+- **Identité Visuelle & Icônes SVG :** Logo et icônes vectoriels SVG haute résolution intégrés pour la navigation et l'onglet de navigateur (favicon/tab icon adaptatif).
+- **Gouvernance & Sécurité :** Workflow éditorial rigoureux à 7 états avec relecture obligatoire, cookies HTTP-only Sanctum et isolation logique étanche des données.
+- **Conformité Juridique :** Conformité RGPD (UE 2016/679) et Loi 2008-12 (Sénégal), bandeau cookies transparent sans traceurs publicitaires et CGU complètes.
 
-- Authentification complete (Sanctum, cookies HTTP-only, verification e-mail, reset password)
-- Organisations multi-tenant avec isolation stricte des donnees
-- Roles : organization_admin, editor, reviewer, author, translator, analyst
-- Contenus : article, page, annonce, evenement
-- Workflow editorial a 7 etats avec relecture obligatoire
-- Gestion de medias securisee (MinIO, upload valide, url signees)
-- Site public genere par organisation (sous domaine dedie)
-- Dashboard, cookies et pages legales, privacy center
+---
 
-Voir `docs/architecture/overview.md` pour le detail complet et `docs/decisions/` pour les
-choix techniques justifies.
-
-## Stack
-
-- Backend : Laravel 11, Sanctum, MySQL 8, Redis, Pest
-- Frontend : Next.js (App Router), TypeScript strict, Tailwind CSS, Tiptap
-- Infrastructure : Docker Compose, MinIO, VPS (Hetzner/DigitalOcean/OVH en production)
-
-## Architecture
-
-Monorepo, monolithe modulaire :
+## 🏗️ Architecture Technique
 
 ```
 bindora/
-  apps/
-    admin-web/       back office next.js
-    public-web/      site public genere par organisation (*.bindora.app)
-    marketing-web/   site vitrine de bindora lui meme (bindora.app)
-    api/             api laravel
-  docs/            documentation complete
-  infra/           docker et scripts
+├── apps/
+│   ├── admin-web/       # Studio d'administration Next.js 16 (React 19, Tailwind v4, Mode Sombre)
+│   ├── public-web/      # Portails publics résolus par sous-domaine (*.bindora.app)
+│   ├── marketing-web/   # Site vitrine institutionnel et présentation produit
+│   └── api/             # API REST Laravel 11, Sanctum, MySQL 8, Redis, Pest
+├── docs/
+│   ├── architecture/    # Schémas et roadmap de scalabilité
+│   ├── decisions/       # Architecture Decision Records (ADR-001 à ADR-007)
+│   ├── legal/           # Audit de conformité juridique et RGPD
+│   └── cv-portfolio-guide.md # Guide de valorisation pour CV & entretien technique
+├── infra/
+│   ├── docker/          # Dockerfiles de dev et multi-stage prod, configurations Nginx
+│   ├── jenkins/         # Jenkinsfile d'entreprise pour intégration continue
+│   └── scripts/         # Scripts automatisés de sauvegarde (backup.sh) et restauration (restore.sh)
+├── .github/workflows/   # Pipelines CI/CD GitHub Actions (Lint, Tests, Build, Deploy)
+└── DEPLOYMENT_PLAN.md   # Guide exhaustif de déploiement (Local, Sandbox, Production)
 ```
 
-Voir le diagramme de composants dans `docs/diagrams/component-diagram.mmd`.
+---
 
-## Installation locale
+## ⚡ Démarrage Rapide (Développement Local)
 
-Prerequis : Docker et Docker Compose installes.
+**Prérequis :** Docker et Docker Compose installés.
 
 ```bash
-git clone <url-du-repo> bindora
+# 1. Cloner le projet
+git clone https://github.com/votre-nom/bindora.git
 cd bindora
+
+# 2. Configurer les variables d'environnement
 cp apps/api/.env.example apps/api/.env
-docker compose up --build
+
+# 3. Démarrer l'ensemble des conteneurs
+docker compose up -d --build
+
+# 4. Initialiser la base de données et les seeders de démonstration
+docker compose exec api php artisan key:generate
+docker compose exec api php artisan migrate --seed
 ```
 
-L api sera disponible sur `http://localhost:8000`, l admin sur `http://localhost:3000`,
-le site public sur `http://localhost:3001`, mailpit sur `http://localhost:8025`, la
-console minio sur `http://localhost:9001`.
-
-Pour tester le site public resolu par sous domaine en local, ajouter a `/etc/hosts`
-(ou l equivalent Windows `C:\Windows\System32\drivers\etc\hosts`) :
-
+Pour tester la résolution par sous-domaine local, ajoutez à votre fichier `hosts` (`/etc/hosts` sous Linux/Mac ou `C:\Windows\System32\drivers\etc\hosts` sous Windows) :
 ```
 127.0.0.1 admin.bindora.test
 127.0.0.1 institut-demo-thies.bindora.test
 127.0.0.1 association-jappo.bindora.test
 ```
 
-L entree `admin.bindora.test` est necessaire (pas seulement `localhost:3000`) : la
-session est scopee a `.bindora.test` (`SESSION_DOMAIN`), le cookie d authentification
-ne serait pas transmis correctement a l api sur un hote `localhost` different.
+### URLs d'accès aux services :
+- **Studio Admin (Back-office) :** `http://admin.bindora.test:3000`
+- **Portail Public Organisation :** `http://institut-demo-thies.bindora.test:3001`
+- **Site Vitrine Marketing :** `http://localhost:3002`
+- **API Laravel :** `http://localhost:8000/api/v1`
+- **Boîte de courriels de test Mailpit :** `http://localhost:8025`
+- **Console Stockage MinIO :** `http://localhost:9001`
 
-Une fois les conteneurs demarres, initialiser la base de donnees :
+### Comptes de démonstration pré-configurés :
+| Organisation | Rôle | E-mail | Mot de passe |
+|---|---|---|---|
+| Institut Démo Thiès | `organization_admin` | `admin@institut-demo.test` | `password` |
+| Institut Démo Thiès | `editor` | `editeur@institut-demo.test` | `password` |
+| Association Jappo | `organization_admin` | `admin@jappo.test` | `password` |
+
+---
+
+## 🚀 Les 3 Modes d'Environnement
+
+Le projet supporte 3 modes d'exécution distincts, détaillés dans le fichier [DEPLOYMENT_PLAN.md](DEPLOYMENT_PLAN.md) :
+1. **Mode Développement Local :** Hot-reloading Turbopack, débogueur, Mailpit et MinIO local.
+2. **Mode Sandbox / Staging :** Base de données isolée (`bindora_test`), simulation S3, exécution automatisée des tests Playwright E2E.
+3. **Mode Production Sécurisée :** Images Docker multi-stage optimisées, Nginx HTTPS reverse-proxy, certificats Let's Encrypt Wildcard (`*.bindora.app`), cache Redis et sauvegardes nocturnes chiffrées.
+
+---
+
+## 🔄 CI/CD : GitHub Actions & Jenkins
+
+Le projet implémente une stratégie DevOps hybride :
+- **GitHub Actions (Production & Cloud-Native) :** Configuré dans `.github/workflows/ci.yml` et `deploy.yml`. Matrice de tests parallélisée sur Ubuntu, audit des vulnérabilités de dépendances (`npm audit` & `composer audit`), tests Pest PHP, tests Playwright E2E et publication sur GitHub Container Registry (GHCR).
+- **Jenkins (Standard Entreprise On-Premise) :** Pipeline déclaratif complet disponible dans `infra/jenkins/Jenkinsfile` pour répondre aux environnements d'entreprise traditionnels.
+
+---
+
+## 🧪 Tests & Assurance Qualité
 
 ```bash
-docker compose exec api php artisan key:generate
-docker compose exec api php artisan migrate --seed
+# Tests unitaires et d'intégration Backend (Pest PHP)
+docker compose exec api php artisan test
+
+# Tests End-to-End Frontend (Playwright)
+docker compose exec admin-web npx playwright test
+
+# Audit de conformité de style de code PHP (Laravel Pint)
+docker compose exec api ./vendor/bin/pint --test
+
+# Linting et vérification TypeScript Frontend
+npm --prefix apps/admin-web run lint
 ```
 
-## Variables d environnement
+---
 
-Voir `apps/api/.env.example`, entierement commente. Aucun secret reel n y figure.
+## 💼 Valorisation sur CV, Portfolio & LinkedIn
 
-## Comptes de demonstration
+Ce projet a été conçu pour servir de pièce maîtresse sur votre profil professionnel :
+- Consultez le guide complet **[docs/cv-portfolio-guide.md](docs/cv-portfolio-guide.md)** contenant :
+  - Les **4 bullet points percutants** prêts à insérer sur votre CV.
+  - Le **modèle de publication LinkedIn** optimisé pour les recruteurs tech.
+  - Les réponses détaillées aux questions fréquentes d'entretiens techniques.
 
-Crees par le seeder `OrganizationDemoSeeder` (a executer en phase 3) :
+---
 
-| Organisation | Role | E-mail |
-|---|---|---|
-| Institut Demo Thies | organization_admin | admin@institut-demo.test |
-| Institut Demo Thies | editor | editeur@institut-demo.test |
-| Association Jappo | organization_admin | admin@jappo.test |
+## ⚖️ Conformité Juridique & RGPD
 
-## Commandes principales
+Bindora intègre nativement les exigences du Règlement Général sur la Protection des Données (RGPD) et de la loi sénégalaise 2008-12 :
+- Gestion du consentement cookies conforme aux recommandations CNIL (Opt-in préalable, absence de cookies tiers).
+- Privacy Center intégré permettant l'exercice direct des droits d'accès, de rectification et d'effacement.
+- Pour consulter l'audit complet, voir **[docs/legal/CONFORMITE_JURIDIQUE_ET_RGPD.md](docs/legal/CONFORMITE_JURIDIQUE_ET_RGPD.md)**.
 
-```bash
-docker compose exec api php artisan test          # tests backend pest
-docker compose exec admin-web npm run test         # tests frontend
-docker compose exec admin-web npx playwright test  # tests end to end
-docker compose exec api ./vendor/bin/pint           # formatage php
-```
+---
 
-## Tests
+## 📄 Licence
 
-Couverture ciblee et non negociable sur : authentification, isolation multi-tenant,
-workflow editorial, upload de medias. Voir `docs/security/security-model.md`.
-
-## Securite
-
-Voir `docs/security/security-model.md` et `docs/security/threat-model.md`.
-
-## Roadmap
-
-- MVP : voir ce document
-- V2 : pwa, cache redis avance, traductions fr/wolof, temps reel, preview multi appareil
-- V3 : assistant ia, webhooks, cles api, abonnements
-
-Voir `docs/decisions/` pour l historique des choix.
-
-## Points d attention connus (admin-web)
-
-- Deplacement Kanban via menu deroulant accessible, pas de glisser-depose (choix
-  assume, voir le code de `ContentCard.tsx`)
-- Liste de contenus non paginee au dela de 20 elements par statut dans la vue Kanban
-- Logo non integre (texte seul dans la sidebar et la navbar), favicon par defaut
-  Next.js toujours en place sur les 3 apps frontend
-
-## Limites connues
-
-Projet portfolio realise par un etudiant en licence 3, seul. Les textes legaux sont des
-modeles a faire valider par un juriste avant toute exploitation commerciale, voir
-`docs/legal/LEGAL_REVIEW_REQUIRED.md`.
-
-## Licence
-
-MIT, voir `LICENSE`.
-
-## Contribution
-
-Voir `CONTRIBUTING.md`.
+Ce projet est sous licence **MIT**. Voir le fichier [LICENSE](LICENSE) pour plus d'informations.

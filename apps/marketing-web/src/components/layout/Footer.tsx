@@ -5,6 +5,7 @@ import Link from "next/link";
 import { footerColumns } from "@/content/navigation";
 import { SITE_TAGLINE_FR } from "@/lib/constants";
 import { CookiePreferencesModal } from "@/components/cookies/CookiePreferencesModal";
+import { BindoraLogo } from "@/components/ui/BindoraLogo";
 
 export function Footer() {
   const [cookieModalOpen, setCookieModalOpen] = useState(false);
@@ -13,8 +14,8 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
           <div className="col-span-2 sm:col-span-3 lg:col-span-1">
-            <span className="text-base font-medium text-ink">Bindora</span>
-            <p className="mt-2 max-w-xs text-sm text-text-muted">{SITE_TAGLINE_FR}</p>
+            <BindoraLogo size="sm" />
+            <p className="mt-2 max-w-xs text-xs text-text-muted">{SITE_TAGLINE_FR}</p>
           </div>
 
           {footerColumns.map((column) => (
@@ -52,7 +53,10 @@ export function Footer() {
             <Link href="/status" className="hover:text-ink">
               Statut du service
             </Link>
-            <span>Accessibilite : [a completer]</span>
+            <Link href="/cookies" className="hover:text-ink">
+              Politique Cookies
+            </Link>
+            <span className="text-text-muted">Conformité RGPD & Normes Web</span>
           </div>
         </div>
       </div>

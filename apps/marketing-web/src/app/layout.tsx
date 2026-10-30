@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CookieBanner } from "@/components/cookies/CookieBanner";
+import { StickyMobileCTA } from "@/components/layout/StickyMobileCTA";
 import { SITE_NAME, SITE_TAGLINE_FR, SITE_URL } from "@/lib/constants";
 import "./globals.css";
 
@@ -35,16 +36,56 @@ export const metadata: Metadata = {
     title: SITE_NAME,
     description: SITE_TAGLINE_FR,
   },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/bindora-icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    apple: "/bindora-icon.svg",
+  },
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        name: "Bindora CMS",
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Web",
+        description: SITE_TAGLINE_FR,
+        url: SITE_URL,
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "XOF",
+        },
+      },
+      {
+        "@type": "Organization",
+        name: "Bindora",
+        url: SITE_URL,
+        logo: `${SITE_URL}/icon.svg`,
+        sameAs: ["https://github.com/bindora"],
+      },
+    ],
+  };
+
   return (
     <html
       lang="fr"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      </head>
       <body className="flex min-h-full flex-col bg-surface-warm text-ink">
         {/* lien d evitement, premier element atteignable au clavier */}
         <a
@@ -59,6 +100,7 @@ export default function RootLayout({
         </main>
         <Footer />
         <CookieBanner />
+        <StickyMobileCTA />
       </body>
     </html>
   );

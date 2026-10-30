@@ -1,48 +1,44 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Conditions generales d utilisation",
+  title: "Conditions Générales d'Utilisation",
+  description: "Conditions d'utilisation du portail public de l'organisation.",
 };
 
 export default function TermsPage() {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12 prose prose-slate">
-      <h1>Conditions generales d utilisation</h1>
-      <p className="text-sm text-slate-500">Version : [A COMPLETER] - Entree en vigueur : [A COMPLETER]</p>
-
-      <h2>Objet</h2>
-      <p>Bindora est une plateforme de creation, relecture et publication de contenus.</p>
-
-      <h2>Inscription et securite du compte</h2>
-      <p>
-        Vous etes responsable de l exactitude de vos informations et de la confidentialite
-        de vos identifiants.
+    <main className="mx-auto max-w-3xl px-4 py-16 prose prose-slate dark:prose-invert">
+      <h1>Conditions Générales d&apos;Utilisation</h1>
+      <p className="text-xs text-slate-500">
+        En vigueur au 30 Octobre 2026 • Portail Propulsé par Bindora CMS
       </p>
 
-      <h2>Contenu interdit</h2>
+      <h2>1. Objet</h2>
       <p>
-        Est interdit tout contenu illicite, diffamatoire, haineux, frauduleux, violent, en
-        violation de droits d auteur, ou contenant un logiciel malveillant.
+        Le présent site public est édité par l&apos;organisation cliente au moyen de l&apos;infrastructure technique
+        Bindora CMS. Il a pour finalité la diffusion d&apos;informations institutionnelles, d&apos;articles, d&apos;annonces
+        et de contenus vérifiés.
       </p>
 
-      <h2>Propriete du contenu</h2>
+      <h2>2. Propriété des Contenus</h2>
       <p>
-        Votre organisation conserve ses droits sur son contenu, dans les limites
-        applicables. Bindora recoit une licence technique limitee pour heberger, traiter
-        et diffuser ce contenu selon vos reglages.
+        L&apos;organisation éditrice est seule propriétaire et responsable des contenus textuels et multimédias
+        diffusés sur ce portail. Bindora fournit l&apos;infrastructure d&apos;hébergement technique sans intervenir dans la
+        ligne éditoriale de l&apos;organisation.
       </p>
 
-      <h2>Disponibilite du service</h2>
-      <p>Le service est fourni avec une disponibilite raisonnable, sans garantie de 100%.</p>
+      <h2>3. Règles d&apos;Usage</h2>
+      <p>
+        Tout visiteur s&apos;engage à respecter les droits de propriété intellectuelle afférents aux contenus consultés.
+        La reproduction totale ou partielle des articles sans accord préalable de l&apos;organisation est prohibée.
+      </p>
 
-      <h2>Limitation de responsabilite</h2>
-      <p>[A FAIRE VALIDER PAR UN JURISTE]</p>
-
-      <h2>Droit applicable</h2>
-      <p>[A FAIRE VALIDER]</p>
-
-      <h2>Contact</h2>
-      <p>[A COMPLETER]</p>
+      <h2>4. Données et Vie Privée</h2>
+      <p>
+        Ce portail public ne dépose aucun traceur publicitaire tiers. Pour toute demande relative à vos données
+        personnelles, veuillez consulter notre <a href="/privacy">Politique de Confidentialité</a> ou utiliser la page{" "}
+        <a href="/privacy-request">Demande d&apos;exercice de droits RGPD</a>.
+      </p>
     </main>
   );
 }

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { publicApi } from "@/lib/api-client";
@@ -44,8 +45,33 @@ export default async function ArticlePage({ params }: PageProps) {
 
   const { data } = result;
 
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: data.title,
+    description: data.excerpt,
+    datePublished: data.published_at,
+    author: {
+      "@type": "Organization",
+      name: "Bindora CMS",
+    },
+  };
+
   return (
     <main className="mx-auto max-w-2xl px-4 py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
+      {/* Fil d'Ariane (Breadcrumb) */}
+      <nav aria-label="Fil d Ariane" className="mb-6 flex items-center gap-2 text-xs text-slate-500">
+        <Link href="/" className="hover:text-slate-900 transition-colors">
+          Accueil
+        </Link>
+        <span>/</span>
+        <span className="text-slate-800 font-medium truncate max-w-xs">{data.title}</span>
+      </nav>
+
       <article>
         <h1 className="text-3xl font-semibold text-slate-900">{data.title}</h1>
 

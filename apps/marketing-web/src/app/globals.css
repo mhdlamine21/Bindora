@@ -1,7 +1,9 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-/* design tokens bindora, poses en phase 1, reutilises sur tout le site */
+@variant dark (&:where(.dark, .dark *));
+
+/* design tokens bindora, adaptes pour theme clair et theme sombre */
 :root {
   --color-ink: #0F172A;
   --color-indigo: #3730A3;
@@ -23,6 +25,22 @@
   --shadow-elevated: 0 12px 32px rgba(15, 23, 42, 0.10);
 }
 
+.dark {
+  --color-ink: #F8FAFC;
+  --color-indigo: #6366F1;
+  --color-indigo-dark: #4F46E5;
+  --color-published: #10B981;
+  --color-surface-warm: #090D16;
+  --color-surface-light: #0F172A;
+  --color-text-slate: #CBD5E1;
+  --color-text-muted: #94A3B8;
+  --color-border: #1E293B;
+
+  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-medium: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.6);
+}
+
 @theme {
   --color-ink: #0F172A;
   --color-indigo: #3730A3;
@@ -40,9 +58,9 @@
 body {
   background: var(--color-surface-warm);
   color: var(--color-ink);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* respecte prefers-reduced-motion partout, exigence explicite du document */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -52,7 +70,6 @@ body {
   }
 }
 
-/* focus visible systematique, exigence accessibilite explicite */
 :focus-visible {
   outline: 2px solid var(--color-indigo);
   outline-offset: 2px;

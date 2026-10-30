@@ -1,0 +1,191 @@
+// Jenkinsfile declaratif de niveau production - Bindora CMS Monorepo
+// Ce pipeline demontre la maitrise de l'orchestration CI/CD d'entreprise (Jenkins)
+// tout en assurant l'equivalence fonctionnelle avec GitHub Actions (.github/workflows/ci.yml).
+
+pipeline {
+    agent {
+        // Execution dans un agent Docker ayant Docker-in-Docker ou outils installes
+        label 'docker-agent'
+    }
+
+    options {
+        timeout(time: 30, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '15'))
+        disableConcurrentBuilds()
+        ansiColor('xterm')
+    }
+
+    environment {
+        APP_ENV = 'testing'
+        REGISTRY = 'ghcr.io/bindora'
+        IMAGE_TAG = "${env.BUILD_NUMBER}-${env.GIT_COMMIT.take(7)}"
+        DB_CONNECTION = 'mysql'
+        DB_HOST = 'mysql'
+        DB_DATABASE = 'bindora_test'
+        DB_USERNAME = 'root'
+        DB_PASSWORD = 'changeme_ci_only'
+    }
+
+    stages {
+        stage('Initialisation & Checkout') {
+            steps {
+                echo "Demarrage du pipeline Bindora CMS - Build #${env.BUILD_NUMBER} sur branche ${env.BRANCH_NAME}"
+                checkout scm
+            }
+        }
+
+        stage('Controle Qualite Frontend') {
+            parallel {
+                stage('Lint & Build Admin-Web') {
+                    agent {
+                        docker {
+                            image 'node:20-alpine'
+                            reuseNode true
+                        }
+                    }
+                    steps {
+                        dir('apps/admin-web') {
+                            sh 'npm ci'
+                            sh 'npm run lint'
+                            sh 'npm run build'
+                        }
+                    }
+                }
+
+                stage('Lint & Build Marketing-Web') {
+                    agent {
+                        docker {
+                            image 'node:20-alpine'
+                            reuseNode true
+                        }
+                    }
+                    steps {
+                        dir('apps/marketing-web') {
+                            sh 'npm ci'
+                            sh 'npm run lint'
+                            sh 'npm run build'
+                        }
+                    }
+                }
+
+                stage('Lint & Build Public-Web') {
+                    agent {
+                        docker {
+                            image 'node:20-alpine'
+                            reuseNode true
+                        }
+                    }
+                    steps {
+                        dir('apps/public-web') {
+                            sh 'npm ci'
+                            sh 'npm run lint'
+                            sh 'npm run build'
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Tests Unitaires & Integration Backend (Pest PHP)') {
+            steps {
+                echo "Lancement de la suite de tests Pest PHP avec service MySQL ephemere"
+                sh '''
+                    docker compose -f docker-compose.yml up -d mysql redis
+                    # Attente que MySQL soit sain
+                    docker compose exec -T mysql mysqladmin ping -h localhost --silent --wait=30
+                    docker compose exec -T api composer install --prefer-dist --no-interaction
+                    docker compose exec -T api cp .env.example .env
+                    docker compose exec -T api php artisan key:generate
+                    docker compose exec -T api php artisan test --parallel
+                '''
+            }
+            post {
+                always {
+                    // Nettoyage des conteneurs de test
+                    sh 'docker compose down'
+                }
+            }
+        }
+
+        stage('Tests End-to-End (Playwright)') {
+            agent {
+                docker {
+                    image 'mcr.microsoft.com/playwright:v1.48.0-jammy'
+                    reuseNode true
+                }
+            }
+            steps {
+                echo "Execution des tests E2E Playwright de parcours utilisateur complets"
+                dir('apps/admin-web') {
+                    sh 'npm ci'
+                    sh 'npx playwright test --reporter=list,html'
+                }
+            }
+            post {
+                always {
+                    publishHTML([
+                        allowMissing: true,
+                        alwaysLinkToLastBuild: true,
+                        keepAll: true,
+                        reportDir: 'apps/admin-web/playwright-report',
+                        reportFiles: 'index.html',
+                        reportName: 'Rapport Playwright E2E'
+                    ])
+                }
+            }
+        }
+
+        stage('Construction & Publication des Images Docker') {
+            when {
+                anyOf {
+                    branch 'main'
+                    tag pattern: "v\\d+\\.\\d+\\.\\d+", comparator: "REGEXP"
+                }
+            }
+            steps {
+                echo "Construction des images de production multi-stage avec cache"
+                sh '''
+                    echo "Construction de l'image API..."
+                    docker build -t ${REGISTRY}-api:${IMAGE_TAG} -t ${REGISTRY}-api:latest -f infra/docker/api.Dockerfile.prod .
+
+                    echo "Construction des images Next.js..."
+                    docker build -t ${REGISTRY}-admin-web:${IMAGE_TAG} -t ${REGISTRY}-admin-web:latest -f infra/docker/nextjs.Dockerfile.prod --build-arg APP_DIR=admin-web .
+                    docker build -t ${REGISTRY}-public-web:${IMAGE_TAG} -t ${REGISTRY}-public-web:latest -f infra/docker/nextjs.Dockerfile.prod --build-arg APP_DIR=public-web .
+                    docker build -t ${REGISTRY}-marketing-web:${IMAGE_TAG} -t ${REGISTRY}-marketing-web:latest -f infra/docker/nextjs.Dockerfile.prod --build-arg APP_DIR=marketing-web .
+                '''
+            }
+        }
+
+        stage('Deploiement Continu (CD)') {
+            when {
+                branch 'main'
+            }
+            steps {
+                echo "Deploiement automatique sur le serveur de staging / production via SSH"
+                // Utilisation des identifiants securises configures dans Jenkins Credentials
+                withCredentials([sshUserPrivateKey(credentialsId: 'vps-deploy-key', keyFileVariable: 'SSH_KEY', usernameVariable: 'SSH_USER')]) {
+                    sh '''
+                        ssh -o StrictHostKeyChecking=no -i ${SSH_KEY} ${SSH_USER}@staging.bindora.app "
+                            cd /var/www/bindora && \
+                            git pull origin main && \
+                            docker compose -f docker-compose.prod.yml pull && \
+                            docker compose -f docker-compose.prod.yml up -d --remove-orphans && \
+                            docker compose -f docker-compose.prod.yml exec -T api php artisan migrate --force && \
+                            docker compose -f docker-compose.prod.yml exec -T api php artisan config:cache && \
+                            docker compose -f docker-compose.prod.yml exec -T api php artisan route:cache
+                        "
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "Pipeline Bindora execute avec succes ! Tous les tests et builds sont au vert."
+        }
+        failure {
+            echo "Echec du pipeline Bindora. Consultez les logs d'etape pour identifier l'anomalie."
+        }
+    }
+}

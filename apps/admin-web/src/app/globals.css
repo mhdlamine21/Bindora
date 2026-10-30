@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+@variant dark (&:where(.dark, .dark *));
+
 /* design tokens bindora, identiques a marketing-web, une seule marque
    partagee sur les 4 apps du monorepo */
 :root {
@@ -24,10 +26,26 @@
   --shadow-elevated: 0 12px 32px rgba(15, 23, 42, 0.10);
 
   /* tokens specifiques admin panel, phase design-ux-master */
-  --sidebar-width: 15rem;
-  --sidebar-bg: var(--color-ink);
+  --sidebar-width: 16rem;
+  --sidebar-bg: #090D16;
   --sidebar-fg-muted: #94A3B8;
   --sheet-width: 28rem;
+}
+
+.dark {
+  --color-ink: #F8FAFC;
+  --color-indigo: #6366F1;
+  --color-indigo-dark: #4F46E5;
+  --color-published: #10B981;
+  --color-surface-warm: #090D16;
+  --color-surface-light: #0F172A;
+  --color-text-slate: #CBD5E1;
+  --color-text-muted: #94A3B8;
+  --color-border: #1E293B;
+
+  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-medium: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.6);
 }
 
 @theme {
@@ -47,6 +65,7 @@
 body {
   background: var(--color-surface-warm);
   color: var(--color-ink);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {

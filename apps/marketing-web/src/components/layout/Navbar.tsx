@@ -6,6 +6,7 @@ import { Menu, X } from "lucide-react";
 import { primaryNav } from "@/content/navigation";
 import { Button } from "@/components/ui/Button";
 import { MobileNav } from "@/components/layout/MobileNav";
+import { BindoraLogo } from "@/components/ui/BindoraLogo";
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -16,9 +17,8 @@ export function Navbar() {
         aria-label="Navigation principale"
         className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6"
       >
-        <Link href="/" className="text-base font-medium tracking-tight text-ink">
-          {/* le logo sera integre plus tard, texte seul en attendant */}
-          Bindora
+        <Link href="/" className="inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-lg">
+          <BindoraLogo size="sm" />
         </Link>
 
         <ul className="hidden items-center gap-6 lg:flex">

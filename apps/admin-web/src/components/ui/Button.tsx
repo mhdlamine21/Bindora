@@ -25,11 +25,11 @@ type ButtonProps = ButtonAsLink | ButtonAsButton;
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#3730A3] hover:bg-[#2E2A87] text-white shadow-sm hover:shadow active:scale-[0.99] font-medium border border-transparent",
+    "bg-[#3730A3] hover:bg-[#2E2A87] text-white shadow-sm hover:shadow active:scale-[0.99] font-medium border border-transparent dark:bg-indigo-600 dark:hover:bg-indigo-500",
   secondary:
-    "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 hover:border-slate-400 shadow-sm active:scale-[0.99] font-medium",
+    "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 hover:border-slate-400 shadow-sm active:scale-[0.99] font-medium dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:border-slate-600",
   ghost:
-    "text-slate-700 hover:bg-slate-100 hover:text-slate-900",
+    "text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white",
 };
 
 const baseStyles =
