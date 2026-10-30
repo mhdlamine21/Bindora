@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useSyncExternalStore } from "react";
 
 type Theme = "light" | "dark" | "system";
 
@@ -11,55 +11,59 @@ interface ThemeContextType {
   toggleTheme: () => void;
 }
 
+const STORAGE_KEY = "bindora-theme";
+const THEME_EVENT = "bindora-theme-change";
+
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("system");
-  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
+// le theme est lu depuis un store externe (localStorage + media query)
+// via useSyncExternalStore, au lieu d un setState dans un useEffect :
+// evite les rendus en cascade et respecte la regle react-hooks/set-state-in-effect
 
+function readStoredTheme(): Theme {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  return stored === "light" || stored === "dark" || stored === "system" ? stored : "system";
+}
+
+function subscribeTheme(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(THEME_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(THEME_EVENT, callback);
+  };
+}
+
+function subscribeSystemDark(callback: () => void) {
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+}
+
+function readSystemDark(): boolean {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const theme = useSyncExternalStore<Theme>(subscribeTheme, readStoredTheme, () => "system");
+  const systemDark = useSyncExternalStore(subscribeSystemDark, readSystemDark, () => false);
+
+  const resolvedTheme: "light" | "dark" =
+    theme === "system" ? (systemDark ? "dark" : "light") : theme;
+
+  // synchronisation avec un systeme externe (le dom), usage legitime d un effet
   useEffect(() => {
-    // Lire la valeur stockee
-    const stored = localStorage.getItem("bindora-theme") as Theme | null;
-    if (stored && (stored === "light" || stored === "dark" || stored === "system")) {
-      setThemeState(stored);
-    }
+    document.documentElement.classList.toggle("dark", resolvedTheme === "dark");
+  }, [resolvedTheme]);
+
+  const setTheme = useCallback((newTheme: Theme) => {
+    localStorage.setItem(STORAGE_KEY, newTheme);
+    window.dispatchEvent(new Event(THEME_EVENT));
   }, []);
 
-  useEffect(() => {
-    const root = document.documentElement;
-
-    function applyTheme(resolved: "light" | "dark") {
-      setResolvedTheme(resolved);
-      if (resolved === "dark") {
-        root.classList.add("dark");
-      } else {
-        root.classList.remove("dark");
-      }
-    }
-
-    if (theme === "system") {
-      const media = window.matchMedia("(prefers-color-scheme: dark)");
-      applyTheme(media.matches ? "dark" : "light");
-
-      const listener = (e: MediaQueryListEvent) => {
-        applyTheme(e.matches ? "dark" : "light");
-      };
-
-      media.addEventListener("change", listener);
-      return () => media.removeEventListener("change", listener);
-    } else {
-      applyTheme(theme);
-    }
-  }, [theme]);
-
-  function setTheme(newTheme: Theme) {
-    setThemeState(newTheme);
-    localStorage.setItem("bindora-theme", newTheme);
-  }
-
-  function toggleTheme() {
+  const toggleTheme = useCallback(() => {
     setTheme(resolvedTheme === "dark" ? "light" : "dark");
-  }
+  }, [resolvedTheme, setTheme]);
 
   return (
     <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme, toggleTheme }}>

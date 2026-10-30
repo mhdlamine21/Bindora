@@ -2,20 +2,20 @@
 
 import { useTheme } from "@/lib/theme-context";
 import { Sun, Moon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 interface ThemeToggleProps {
   className?: string;
   variant?: "icon" | "button";
 }
 
+// vrai uniquement cote client, faux pendant le rendu serveur et
+// l hydratation : remplace le pattern useEffect + setMounted(true)
+const noopSubscribe = () => () => {};
+
 export function ThemeToggle({ className = "", variant = "icon" }: ThemeToggleProps) {
   const { resolvedTheme, toggleTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
   if (!mounted) {
     return (
