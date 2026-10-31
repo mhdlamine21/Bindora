@@ -3,7 +3,7 @@ set -euo pipefail
 
 # script de sauvegarde quotidienne de bindora
 # sauvegarde mysql et minio, retention 7 jours glissants
-# decision actee lors du grill : stockage hors du vps principal obligatoire
+# Bonnes pratiques d'exploitation : stockage hors du VPS principal obligatoire
 # a lancer via cron, voir docs/deployment/production-checklist.md
 
 BACKUP_DIR="/var/backups/bindora"

@@ -47,14 +47,13 @@ bindora/
 ├── docs/
 │   ├── architecture/    # Schémas et roadmap de scalabilité
 │   ├── decisions/       # Architecture Decision Records (ADR-001 à ADR-007)
-│   ├── legal/           # Audit de conformité juridique et RGPD
-│   └── cv-portfolio-guide.md # Guide de valorisation pour CV & entretien technique
+│   ├── diagrams/        # Diagrammes d'architecture Mermaid (MCD, composants, flux)
+│   └── legal/           # Audit de conformité juridique et RGPD
 ├── infra/
 │   ├── docker/          # Dockerfiles de dev et multi-stage prod, configurations Nginx
 │   ├── jenkins/         # Jenkinsfile d'entreprise pour intégration continue
 │   └── scripts/         # Scripts automatisés de sauvegarde (backup.sh) et restauration (restore.sh)
-├── .github/workflows/   # Pipelines CI/CD GitHub Actions (Lint, Tests, Build, Deploy)
-└── DEPLOYMENT_PLAN.md   # Guide exhaustif de déploiement (Local, Sandbox, Production)
+└── .github/workflows/   # Pipelines CI/CD GitHub Actions (Lint, Tests, Build, Deploy)
 ```
 
 ---
@@ -105,10 +104,23 @@ Pour tester la résolution par sous-domaine local, ajoutez à votre fichier `hos
 
 ## 🚀 Les 3 Modes d'Environnement
 
-Le projet supporte 3 modes d'exécution distincts, détaillés dans le fichier [DEPLOYMENT_PLAN.md](DEPLOYMENT_PLAN.md) :
-1. **Mode Développement Local :** Hot-reloading Turbopack, débogueur, Mailpit et MinIO local.
-2. **Mode Sandbox / Staging :** Base de données isolée (`bindora_test`), simulation S3, exécution automatisée des tests Playwright E2E.
-3. **Mode Production Sécurisée :** Images Docker multi-stage optimisées, Nginx HTTPS reverse-proxy, certificats Let's Encrypt Wildcard (`*.bindora.app`), cache Redis et sauvegardes nocturnes chiffrées.
+Le projet supporte 3 modes d'exécution étanches et reproductibles :
+
+1. **Mode Développement Local :**  
+   Hot-reloading Turbopack, débogueur, Mailpit pour interception des e-mails et MinIO local compatible S3.
+   ```bash
+   docker compose up -d
+   ```
+2. **Mode Sandbox / Staging :**  
+   Base de données isolée (`bindora_test`), simulation S3, exécution automatisée des tests Playwright E2E.
+   ```bash
+   docker compose exec admin-web npx playwright test
+   ```
+3. **Mode Production Sécurisée :**  
+   Images Docker multi-stage optimisées, Nginx HTTPS reverse-proxy, certificats Let's Encrypt Wildcard (`*.bindora.app`), cache Redis et sauvegardes nocturnes chiffrées (`infra/scripts/backup.sh`).
+   ```bash
+   docker compose -f docker-compose.prod.yml up -d
+   ```
 
 ---
 
@@ -135,16 +147,6 @@ docker compose exec api ./vendor/bin/pint --test
 # Linting et vérification TypeScript Frontend
 npm --prefix apps/admin-web run lint
 ```
-
----
-
-## 💼 Valorisation sur CV, Portfolio & LinkedIn
-
-Ce projet a été conçu pour servir de pièce maîtresse sur votre profil professionnel :
-- Consultez le guide complet **[docs/cv-portfolio-guide.md](docs/cv-portfolio-guide.md)** contenant :
-  - Les **4 bullet points percutants** prêts à insérer sur votre CV.
-  - Le **modèle de publication LinkedIn** optimisé pour les recruteurs tech.
-  - Les réponses détaillées aux questions fréquentes d'entretiens techniques.
 
 ---
 

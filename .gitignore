@@ -1,20 +1,43 @@
+# Dependencies
 node_modules/
+vendor/
+composer.phar
+
+# Framework builds & caches
 .next/
 out/
-vendor/
+.turbo/
+*.tsbuildinfo
+.phpunit.cache
+
+# Environment & secrets
 .env
 .env.*
 !.env.example
-.DS_Store
+storage/*.key
+
+# Logs & temp
 *.log
+.DS_Store
 .idea/
 .vscode/
-.phpunit.cache
-storage/*.key
-composer.phar
-*.tsbuildinfo
-.turbo/
 test-results/
 playwright-report/
+
+# Internal coaching, roadmaps & private guides (keep local only)
 PLAN_DE_COMMIT.md
 COMMIT_PLAN.md
+DEPLOYMENT_PLAN.md
+docs/cv-portfolio-guide.md
+docs/full-audit-directive.md
+docs/marketing-web-lighthouse-recommendations.md
+docs/marketing-web-screenshots-checklist.md
+docs/legal/LEGAL_REVIEW_REQUIRED.md
+docs/security/
+
+# Agent local files
+AGENTS.md
+CLAUDE.md
+apps/*/AGENTS.md
+apps/*/CLAUDE.md
+

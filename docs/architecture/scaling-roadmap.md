@@ -8,8 +8,8 @@ premature (voir ADR-001, ADR-007).
 
 Docker Compose, tous les services sur une seule machine. Limite reelle : la panne
 du VPS coupe tout. Capacite estimee : quelques dizaines d organisations actives
-simultanees sans optimisation particuliere, largement suffisant pour l usage
-portfolio et une premiere phase commerciale reelle.
+simultanees sans optimisation particuliere, largement suffisant pour le
+lancement MVP et une premiere phase de deploiement reel.
 
 ## Etape suivante si la charge le justifie : separation des couches
 

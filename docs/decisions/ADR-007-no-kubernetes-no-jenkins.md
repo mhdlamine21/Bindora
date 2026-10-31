@@ -2,8 +2,8 @@
 
 ## Contexte
 
-Bindora est un projet portfolio solo, deploye pour quelques organisations de
-demonstration, sans charge de production reelle. La question de l orchestration de
+Bindora est un projet SaaS au stade MVP, initialement deploye pour des organisations pilotes
+sans charge distribuee massive a ce stade. La question de l orchestration de
 conteneurs et de l outillage CI se pose naturellement a l heure du deploiement.
 
 ## Decision

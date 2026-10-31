@@ -1,7 +1,7 @@
 # ADR-003 - Laravel API + Next.js separes
 
 ## Contexte
-Le projet doit demontrer une architecture api-first tout en restant simple a comprendre.
+Le projet requiert une architecture API-first robuste, modulaire et découplée.
 
 ## Decision
 Backend Laravel expose une api rest versionnee /api/v1, consommee par deux applications
@@ -13,5 +13,5 @@ partie plus tard. Necessite une gestion rigoureuse de cors et des cookies sanctu
 domaines.
 
 ## Alternatives rejetees
-Laravel avec Blade/Inertia : ecarte, moins demonstratif d une architecture api-first
-pour un portfolio.
+Laravel avec Blade/Inertia : ecarte, car moins adapte au cloisonnement strict de l API et
+a l independance de deploiement des applications frontends.
