@@ -20,6 +20,21 @@ use Illuminate\Support\Facades\Route;
 // toutes les routes metier vivent sous /api/v1, jamais a la racine
 // conformement a la decision de versionnage actee dans le grill
 Route::prefix("v1")->group(function () {
+    Route::get("/", function () {
+        return response()->json([
+            "status" => "ok",
+            "service" => "bindora-api",
+            "version" => "v1",
+            "message" => "Bindora API REST opérationnelle.",
+            "endpoints" => [
+                "ping" => "/api/v1/ping",
+                "auth_login" => "/api/v1/auth/login",
+                "auth_register" => "/api/v1/auth/register",
+                "public_contents" => "/api/v1/public/contents",
+            ],
+        ]);
+    });
+
     Route::get("/ping", function () {
         return response()->json([
             "status" => "ok",
