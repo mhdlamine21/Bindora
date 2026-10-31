@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-@variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* design tokens bindora, identiques a marketing-web, une seule marque
    partagee sur les 4 apps du monorepo */
