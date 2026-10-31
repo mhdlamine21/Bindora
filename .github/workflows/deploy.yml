@@ -87,7 +87,7 @@ jobs:
       # construites par la ci et relance les conteneurs, deploiement
       # reproductible et rapide, aucune dependance a l etat du vps
       - name: pull et redemarrage sur le vps
-        uses: appleboy/ssh-action@v1.0.3
+        uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
