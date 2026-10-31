@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Plus,
   Search,
@@ -65,8 +66,10 @@ const COLUMN_COLORS: Record<string, { dot: string; headerBg: string; border: str
   },
 };
 
-export default function ContentsPage() {
+function ContentsView() {
   const { user } = useAuth();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [state, setState] = useState<PageState>({ kind: "loading" });
   const [myRole, setMyRole] = useState<string | undefined>(undefined);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -83,6 +86,32 @@ export default function ContentsPage() {
       .then((result) => setState({ kind: "ready", contents: result.data }))
       .catch(() => setState({ kind: "error" }));
   }
+
+  // Ouverture automatique depuis l URL (ex: ?action=new ou ?new=true)
+  useEffect(() => {
+    const action = searchParams.get("action");
+    const isNew = searchParams.get("new");
+    if (action === "new" || isNew === "1" || isNew === "true") {
+      const timer = setTimeout(() => {
+        setActiveContentId(null);
+        setSheetOpen(true);
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [searchParams]);
+
+  // Écoute de l événement global émis par le bouton du header
+  useEffect(() => {
+    function handleOpenCreate() {
+      setActiveContentId(null);
+      setSheetOpen(true);
+    }
+
+    window.addEventListener("bindora:open-create-content", handleOpenCreate);
+    return () => {
+      window.removeEventListener("bindora:open-create-content", handleOpenCreate);
+    };
+  }, []);
 
   useEffect(() => {
     load();
@@ -111,6 +140,13 @@ export default function ContentsPage() {
   function openCreate() {
     setActiveContentId(null);
     setSheetOpen(true);
+  }
+
+  function handleCloseSheet() {
+    setSheetOpen(false);
+    if (searchParams.get("action") || searchParams.get("new")) {
+      router.replace("/contents");
+    }
   }
 
   // Filtrage combiné recherche texte & statut
@@ -175,7 +211,7 @@ export default function ContentsPage() {
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 dark:bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-indigo-700 dark:hover:bg-indigo-600 hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer"
         >
           <Plus size={17} aria-hidden="true" />
-          <span>Nouveau</span>
+          <span>Créer un contenu</span>
         </button>
       </div>
 
@@ -295,6 +331,16 @@ export default function ContentsPage() {
                       <Inbox size={24} className="stroke-[1.5] text-slate-300 dark:text-slate-600 mb-1" />
                       <p className="text-xs font-medium">Aucun article</p>
                       <p className="text-3xs text-slate-400 dark:text-slate-500 mt-0.5">à cette étape</p>
+                      {status === "draft" && (
+                        <button
+                          type="button"
+                          onClick={openCreate}
+                          className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 border border-indigo-200/80 dark:border-indigo-800 px-2.5 py-1 text-2xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-900 transition-colors cursor-pointer"
+                        >
+                          <Plus size={12} />
+                          <span>Créer un brouillon</span>
+                        </button>
+                      )}
                     </div>
                   ) : (
                     columnContents.map((content) => (
@@ -321,7 +367,15 @@ export default function ContentsPage() {
             <div className="p-12 text-center">
               <Inbox size={36} className="mx-auto text-slate-300 dark:text-slate-600 mb-2" />
               <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Aucun article ne correspond à votre filtre</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Modifiez vos critères ou créez un nouvel article.</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">Modifiez vos critères ou commencez à rédiger dès maintenant.</p>
+              <button
+                type="button"
+                onClick={openCreate}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 dark:bg-indigo-500 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700 dark:hover:bg-indigo-600 transition-colors cursor-pointer"
+              >
+                <Plus size={14} />
+                <span>Créer un contenu</span>
+              </button>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -420,9 +474,9 @@ export default function ContentsPage() {
       {/* 5. Modale d'édition / création inspirée de Gutenberg */}
       <ContentSheet
         isOpen={sheetOpen}
-        onClose={() => setSheetOpen(false)}
+        onClose={handleCloseSheet}
         onSaved={() => {
-          setSheetOpen(false);
+          handleCloseSheet();
           load();
         }}
         contentId={activeContentId}
@@ -430,5 +484,27 @@ export default function ContentsPage() {
         myUserId={user?.id}
       />
     </div>
+  );
+}
+
+export default function ContentsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <Skeleton className="h-8 w-48 rounded-lg" />
+            <Skeleton className="h-10 w-36 rounded-lg" />
+          </div>
+          <div className="flex gap-4">
+            <Skeleton className="h-96 w-72 rounded-2xl" />
+            <Skeleton className="h-96 w-72 rounded-2xl" />
+            <Skeleton className="h-96 w-72 rounded-2xl" />
+          </div>
+        </div>
+      }
+    >
+      <ContentsView />
+    </Suspense>
   );
 }

@@ -275,15 +275,15 @@ export function ContentSheet({
                     setTitle(event.target.value);
                     if (!slugEdited) setSlug(slugify(event.target.value));
                   }}
-                  className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-base font-medium text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/10 focus:outline-none disabled:bg-slate-50 disabled:text-slate-500 shadow-2xs"
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-2.5 text-base font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/10 focus:outline-none disabled:bg-slate-50 dark:disabled:bg-slate-900 disabled:text-slate-500 shadow-2xs"
                 />
               </FormField>
 
-              <div className="rounded-lg bg-slate-50 p-2.5 border border-slate-200/80 text-xs text-slate-600 flex items-center justify-between">
-                <span className="font-mono text-slate-500 truncate">
-                  Lien permanent : <span className="text-indigo-700 font-medium">/articles/{slug || "slug-automatique"}</span>
+              <div className="rounded-lg bg-slate-50 dark:bg-slate-950/60 p-2.5 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 flex items-center justify-between">
+                <span className="font-mono text-slate-500 dark:text-slate-400 truncate">
+                  Lien permanent : <span className="text-indigo-700 dark:text-indigo-400 font-medium">/articles/{slug || "slug-automatique"}</span>
                 </span>
-                <span className="text-2xs text-slate-400">Modifiable dans Paramètres</span>
+                <span className="text-2xs text-slate-400 dark:text-slate-500">Modifiable dans Paramètres</span>
               </div>
 
               <FormField id="sheet-excerpt" label="Résumé (Chapeau éditorial)">
@@ -294,7 +294,7 @@ export function ContentSheet({
                   placeholder="Un résumé concis pour accrocher les lecteurs..."
                   disabled={!isCreateMode && !canEdit}
                   onChange={(event) => setExcerpt(event.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/10 focus:outline-none disabled:bg-slate-50 disabled:text-slate-500 shadow-2xs resize-y"
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-2 text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/10 focus:outline-none disabled:bg-slate-50 dark:disabled:bg-slate-900 disabled:text-slate-500 shadow-2xs resize-y"
                 />
               </FormField>
 
@@ -457,7 +457,7 @@ export function ContentSheet({
           )}
 
           {/* Boutons d'action en pied de formulaire */}
-          <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
+          <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <span className="text-xs text-slate-500">
               {saving ? "Synchronisation..." : ""}
             </span>

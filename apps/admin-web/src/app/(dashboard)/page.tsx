@@ -14,6 +14,7 @@ import {
   Sparkles,
   ArrowRight,
   Send,
+  Plus,
 } from "lucide-react";
 import { contentsApi, ApiError } from "@/lib/api-client";
 import { MetricCard } from "@/components/ui/MetricCard";
@@ -203,6 +204,13 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              href="/contents?action=new"
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-500 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-400 active:scale-[0.98] transition-all"
+            >
+              <Plus size={15} />
+              <span>Créer un contenu</span>
+            </Link>
             <Link
               href="/contents"
               className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-slate-900 shadow-sm hover:bg-slate-100 transition-colors"

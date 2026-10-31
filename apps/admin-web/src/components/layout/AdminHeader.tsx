@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Plus, ExternalLink, Search, ChevronRight } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useAuth } from "@/lib/auth-context";
@@ -19,7 +19,16 @@ const breadcrumbTitles: Record<string, string> = {
 export function AdminHeader() {
   const { user } = useAuth();
   const pathname = usePathname();
+  const router = useRouter();
   const currentTitle = breadcrumbTitles[pathname] ?? "Espace Studio";
+
+  function handleCreateContentClick() {
+    if (pathname === "/contents") {
+      window.dispatchEvent(new CustomEvent("bindora:open-create-content"));
+    } else {
+      router.push("/contents?action=new");
+    }
+  }
 
   return (
     <header className="sticky top-0 z-10 flex h-16 w-full items-center justify-between border-b border-slate-200/80 bg-white/80 px-6 backdrop-blur-md transition-colors dark:border-slate-800/80 dark:bg-slate-900/80">
@@ -60,14 +69,15 @@ export function AdminHeader() {
 
       {/* 2. Actions rapides & Contrôles */}
       <div className="flex items-center gap-2.5">
-        {/* Bouton "+ Créer" style WordPress Admin bar */}
-        <Link
-          href="/contents"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:bg-indigo-500 dark:hover:bg-indigo-600"
+        {/* Bouton "+ Créer un contenu" style WordPress Admin bar */}
+        <button
+          type="button"
+          onClick={handleCreateContentClick}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:bg-indigo-500 dark:hover:bg-indigo-600 cursor-pointer"
         >
           <Plus size={14} />
           <span>Créer un contenu</span>
-        </Link>
+        </button>
 
         {/* Voir le site public */}
         <a

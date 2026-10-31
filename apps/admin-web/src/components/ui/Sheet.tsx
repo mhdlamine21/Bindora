@@ -46,12 +46,12 @@ export function Sheet({ title, isOpen, onClose, children, defaultExpanded = fals
         aria-labelledby="sheet-dialog-title"
         tabIndex={-1}
         className={cn(
-          "flex h-full flex-col bg-white shadow-2xl transition-all duration-300 ease-in-out focus:outline-none",
+          "flex h-full flex-col bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl transition-all duration-300 ease-in-out focus:outline-none",
           isExpanded ? "w-full max-w-5xl" : "w-full sm:w-[540px] md:w-[680px]"
         )}
       >
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 bg-slate-50/60">
-          <h2 id="sheet-dialog-title" className="text-base font-semibold text-slate-900 truncate pr-4">
+        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-6 py-4 bg-slate-50/60 dark:bg-slate-950/60">
+          <h2 id="sheet-dialog-title" className="text-base font-semibold text-slate-900 dark:text-white truncate pr-4">
             {title}
           </h2>
           <div className="flex items-center gap-1.5 shrink-0">
@@ -60,7 +60,7 @@ export function Sheet({ title, isOpen, onClose, children, defaultExpanded = fals
               onClick={() => setIsExpanded((prev) => !prev)}
               aria-label={isExpanded ? "Reduire la vue" : "Agrandir l editeur"}
               title={isExpanded ? "Reduire (largeur standard)" : "Agrandir (plein ecran Gutenberg)"}
-              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200/70 hover:text-slate-800 transition-colors cursor-pointer"
+              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-200 transition-colors cursor-pointer"
             >
               {isExpanded ? <Minimize2 size={17} aria-hidden="true" /> : <Maximize2 size={17} aria-hidden="true" />}
             </button>
@@ -68,7 +68,7 @@ export function Sheet({ title, isOpen, onClose, children, defaultExpanded = fals
               type="button"
               onClick={onClose}
               aria-label="Fermer"
-              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200/70 hover:text-slate-800 transition-colors cursor-pointer"
+              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-200 transition-colors cursor-pointer"
             >
               <X size={18} aria-hidden="true" />
             </button>
