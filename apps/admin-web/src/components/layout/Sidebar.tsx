@@ -91,10 +91,10 @@ export function Sidebar() {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-semibold transition-all",
+                      "flex items-center gap-3 rounded-lg px-3 py-2 text-xs transition-colors",
                       active
-                        ? "bg-indigo-600 text-white shadow-md shadow-indigo-950/50"
-                        : "text-slate-400 hover:bg-slate-900 hover:text-white"
+                        ? "bg-slate-800/90 text-white font-medium border-l-2 border-slate-300 dark:border-white shadow-2xs"
+                        : "text-slate-400 hover:bg-slate-900/80 hover:text-slate-200"
                     )}
                   >
                     <item.icon size={16} aria-hidden="true" className={active ? "text-white" : "text-slate-400"} />
@@ -120,10 +120,10 @@ export function Sidebar() {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-semibold transition-all",
+                      "flex items-center gap-3 rounded-lg px-3 py-2 text-xs transition-colors",
                       active
-                        ? "bg-indigo-600 text-white shadow-md shadow-indigo-950/50"
-                        : "text-slate-400 hover:bg-slate-900 hover:text-white"
+                        ? "bg-slate-800/90 text-white font-medium border-l-2 border-slate-300 dark:border-white shadow-2xs"
+                        : "text-slate-400 hover:bg-slate-900/80 hover:text-slate-200"
                     )}
                   >
                     <item.icon size={16} aria-hidden="true" className={active ? "text-white" : "text-slate-400"} />
@@ -137,16 +137,16 @@ export function Sidebar() {
       </nav>
 
       {/* 3. Statut Stockage & Infrastructure Multi-Tenant */}
-      <div className="px-4 py-3 mx-3 mb-2 rounded-xl bg-slate-900/60 border border-slate-800/60">
+      <div className="px-3.5 py-3 mx-3 mb-2 rounded-xl bg-slate-900/50 border border-slate-800/60">
         <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
           <span className="flex items-center gap-1.5 font-medium">
-            <HardDrive size={12} className="text-indigo-400" />
+            <HardDrive size={12} className="text-slate-400" />
             Stockage MinIO
           </span>
           <span className="text-[10px] text-slate-500 font-mono">S3 Actif</span>
         </div>
         <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
-          <div className="bg-gradient-to-r from-indigo-500 to-emerald-400 h-1.5 rounded-full w-[28%]" />
+          <div className="bg-slate-400 dark:bg-slate-300 h-1.5 rounded-full w-[28%]" />
         </div>
         <div className="flex justify-between items-center text-[10px] text-slate-500 mt-1">
           <span>Quota utilisé</span>
@@ -155,10 +155,10 @@ export function Sidebar() {
       </div>
 
       {/* 4. Profil utilisateur et Déconnexion */}
-      <div className="border-t border-slate-800/60 p-3 bg-slate-950/80">
-        <div className="flex items-center justify-between gap-2 rounded-xl bg-slate-900/60 p-2 border border-slate-800/60">
+      <div className="border-t border-slate-800/60 p-3 bg-slate-950">
+        <div className="flex items-center justify-between gap-2 rounded-xl bg-slate-900/50 p-2 border border-slate-800/60">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-700 text-xs font-bold text-white shadow-2xs">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 shadow-2xs">
               {userInitial}
             </div>
             <div className="min-w-0">

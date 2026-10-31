@@ -12,8 +12,8 @@ export function MediaCard({ asset, onDelete }: MediaCardProps) {
   const isImage = asset.mime_type.startsWith("image/");
 
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-white">
-      <div className="flex h-28 items-center justify-center bg-surface-light">
+    <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs hover:border-slate-300 dark:hover:border-slate-700 transition-colors">
+      <div className="flex h-28 items-center justify-center bg-slate-50 dark:bg-slate-950/60 border-b border-slate-100 dark:border-slate-800">
         {isImage ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -22,29 +22,29 @@ export function MediaCard({ asset, onDelete }: MediaCardProps) {
             className="h-full w-full object-cover"
           />
         ) : (
-          <FileText size={28} className="text-text-muted" aria-hidden="true" />
+          <FileText size={28} className="text-slate-400 dark:text-slate-500" aria-hidden="true" />
         )}
       </div>
 
-      <div className="p-2.5">
-        <p className="truncate text-xs font-medium text-ink">{asset.original_filename}</p>
+      <div className="p-3">
+        <p className="truncate text-xs font-medium text-slate-800 dark:text-slate-200">{asset.original_filename}</p>
 
         {asset.visibility === "public" && !asset.alt_text && (
-          <p className="mt-1 flex items-center gap-1 text-[11px] text-[#9F1D1D]">
+          <p className="mt-1 flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400">
             <ImageOff size={11} aria-hidden="true" />
             Texte alternatif manquant
           </p>
         )}
 
-        <div className="mt-2 flex items-center justify-between">
-          <span className="text-[11px] text-text-muted">
+        <div className="mt-2.5 flex items-center justify-between">
+          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/50 dark:border-slate-700/50">
             {asset.visibility === "public" ? "Public" : "Prive"}
           </span>
           <button
             type="button"
             onClick={onDelete}
             aria-label={`Supprimer ${asset.original_filename}`}
-            className="text-text-muted hover:text-[#9F1D1D]"
+            className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
           >
             <Trash2 size={13} aria-hidden="true" />
           </button>

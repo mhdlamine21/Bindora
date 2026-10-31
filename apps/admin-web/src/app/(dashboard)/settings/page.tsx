@@ -20,8 +20,15 @@ export default function SettingsPage() {
   }, [user?.id]);
 
   return (
-    <div className="max-w-xl">
-      <h1 className="mb-6 text-xl font-medium text-ink">Parametres</h1>
+    <div className="max-w-2xl space-y-6">
+      <div className="border-b border-slate-200/80 dark:border-slate-800 pb-5">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          Parametres
+        </h1>
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          Zone de danger et gestion critique de l organisation et de votre compte.
+        </p>
+      </div>
 
       <div className="space-y-6">
         {isAdmin && <DeleteOrganizationCard />}
@@ -53,16 +60,16 @@ function DeleteOrganizationCard() {
   }
 
   return (
-    <section className="rounded-lg border border-[#FBE7E7] bg-white p-5">
-      <h2 className="text-sm font-medium text-[#9F1D1D]">Supprimer l organisation</h2>
-      <p className="mt-1.5 text-sm text-text-muted">
+    <section className="rounded-xl border border-rose-200 dark:border-rose-950/60 bg-white dark:bg-slate-900 p-5 shadow-2xs">
+      <h2 className="text-sm font-semibold text-rose-700 dark:text-rose-400">Supprimer l organisation</h2>
+      <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
         L organisation entre dans une periode de grace de 30 jours avant toute suppression
         definitive. Les membres perdent l acces immediatement.
       </p>
 
-      {success && <p className="mt-3 text-sm text-published">{success}</p>}
+      {success && <p className="mt-3 text-sm text-emerald-600 dark:text-emerald-400">{success}</p>}
       {error && (
-        <p role="alert" className="mt-3 text-sm text-[#9F1D1D]">
+        <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
           {error}
         </p>
       )}
@@ -75,8 +82,8 @@ function DeleteOrganizationCard() {
             </Button>
           ) : (
             <div className="flex items-center gap-3">
-              <p className="text-sm text-text-slate">Confirmer la suppression ?</p>
-              <Button onClick={handleDelete} disabled={loading} className="bg-[#9F1D1D] hover:bg-[#7F1818]">
+              <p className="text-sm text-slate-700 dark:text-slate-300">Confirmer la suppression ?</p>
+              <Button onClick={handleDelete} disabled={loading} className="bg-rose-700 hover:bg-rose-800 text-white">
                 {loading ? "Suppression..." : "Oui, supprimer"}
               </Button>
               <Button variant="ghost" onClick={() => setConfirming(false)}>

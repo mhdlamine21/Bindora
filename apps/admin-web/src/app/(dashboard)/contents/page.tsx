@@ -28,42 +28,14 @@ type PageState =
   | { kind: "error" }
   | { kind: "ready"; contents: Content[] };
 
-const COLUMN_COLORS: Record<string, { dot: string; headerBg: string; border: string }> = {
-  draft: {
-    dot: "bg-slate-400",
-    headerBg: "bg-slate-100/80 text-slate-700 dark:bg-slate-800/60 dark:text-slate-300",
-    border: "border-slate-200 dark:border-slate-800",
-  },
-  in_review: {
-    dot: "bg-amber-500",
-    headerBg: "bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300",
-    border: "border-amber-200 dark:border-amber-900/40",
-  },
-  changes_requested: {
-    dot: "bg-rose-500",
-    headerBg: "bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300",
-    border: "border-rose-200 dark:border-rose-900/40",
-  },
-  approved: {
-    dot: "bg-blue-500",
-    headerBg: "bg-blue-50 text-blue-800 dark:bg-blue-950/40 dark:text-blue-300",
-    border: "border-blue-200 dark:border-blue-900/40",
-  },
-  scheduled: {
-    dot: "bg-purple-500",
-    headerBg: "bg-purple-50 text-purple-800 dark:bg-purple-950/40 dark:text-purple-300",
-    border: "border-purple-200 dark:border-purple-900/40",
-  },
-  published: {
-    dot: "bg-emerald-500",
-    headerBg: "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300",
-    border: "border-emerald-200 dark:border-emerald-900/40",
-  },
-  archived: {
-    dot: "bg-slate-300",
-    headerBg: "bg-slate-50 text-slate-500 dark:bg-slate-900/40 dark:text-slate-400",
-    border: "border-slate-200 dark:border-slate-800",
-  },
+const COLUMN_COLORS: Record<string, { dot: string }> = {
+  draft: { dot: "bg-slate-400" },
+  in_review: { dot: "bg-amber-500" },
+  changes_requested: { dot: "bg-rose-500" },
+  approved: { dot: "bg-blue-500" },
+  scheduled: { dot: "bg-purple-500" },
+  published: { dot: "bg-emerald-500" },
+  archived: { dot: "bg-slate-300" },
 };
 
 function ContentsView() {
@@ -208,36 +180,36 @@ function ContentsView() {
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 dark:bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-indigo-700 dark:hover:bg-indigo-600 hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 px-3.5 py-2 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
         >
-          <Plus size={17} aria-hidden="true" />
+          <Plus size={14} aria-hidden="true" />
           <span>Créer un contenu</span>
         </button>
       </div>
 
       {/* 2. Barre d'outils WordPress : Recherche, Filtres de statut, et Sélecteur de vue */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-2xs">
         {/* Recherche instantanée */}
         <div className="relative flex-1 max-w-md">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
           <input
             type="text"
             placeholder="Rechercher par titre, auteur ou mot-clé..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/60 pl-9 pr-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/10 focus:outline-none transition-all"
+            className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/60 pl-9 pr-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:border-slate-400 dark:focus:border-slate-600 focus:outline-none transition-all"
           />
         </div>
 
-        {/* Filtres de statut rapides */}
-        <div className="flex items-center gap-1.5 overflow-x-auto py-0.5">
+        {/* Filtres de statut rapides style WordPress Post Manager */}
+        <div className="flex items-center gap-1 overflow-x-auto py-0.5">
           <button
             type="button"
             onClick={() => setSelectedStatus("all")}
             className={cn(
-              "px-3 py-1.5 text-xs rounded-lg font-medium transition-all cursor-pointer shrink-0",
+              "px-2.5 py-1 text-xs rounded-lg font-medium transition-colors cursor-pointer shrink-0",
               selectedStatus === "all"
-                ? "bg-indigo-600 text-white shadow-xs font-semibold"
+                ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold shadow-2xs"
                 : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
             )}
           >
@@ -252,9 +224,9 @@ function ContentsView() {
                 type="button"
                 onClick={() => setSelectedStatus(status)}
                 className={cn(
-                  "px-3 py-1.5 text-xs rounded-lg font-medium transition-all cursor-pointer shrink-0",
+                  "px-2.5 py-1 text-xs rounded-lg font-medium transition-colors cursor-pointer shrink-0",
                   selectedStatus === status
-                    ? "bg-slate-900 dark:bg-indigo-600 text-white shadow-xs font-semibold"
+                    ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold shadow-2xs"
                     : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
                 )}
               >
@@ -265,20 +237,20 @@ function ContentsView() {
         </div>
 
         {/* Basculeur de vue : Kanban vs Liste */}
-        <div className="flex items-center rounded-xl bg-slate-100 dark:bg-slate-900 p-1 border border-slate-200/80 dark:border-slate-800 shrink-0 self-end md:self-auto">
+        <div className="flex items-center rounded-lg bg-slate-100 dark:bg-slate-950 p-1 border border-slate-200/80 dark:border-slate-800 shrink-0 self-end md:self-auto">
           <button
             type="button"
             onClick={() => setViewMode("kanban")}
             aria-label="Vue Kanban"
             title="Vue Kanban (Colonnes)"
             className={cn(
-              "flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all cursor-pointer",
+              "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-all cursor-pointer",
               viewMode === "kanban"
-                ? "bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-400 shadow-2xs font-semibold"
+                ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs font-semibold"
                 : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
             )}
           >
-            <LayoutGrid size={14} />
+            <LayoutGrid size={13} />
             <span className="hidden sm:inline">Tableau</span>
           </button>
           <button
@@ -287,13 +259,13 @@ function ContentsView() {
             aria-label="Vue Liste"
             title="Vue Liste / Tableau (Style WordPress)"
             className={cn(
-              "flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all cursor-pointer",
+              "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-all cursor-pointer",
               viewMode === "table"
-                ? "bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-400 shadow-2xs font-semibold"
+                ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs font-semibold"
                 : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
             )}
           >
-            <ListIcon size={14} />
+            <ListIcon size={13} />
             <span className="hidden sm:inline">Liste</span>
           </button>
         </div>
@@ -335,7 +307,7 @@ function ContentsView() {
                         <button
                           type="button"
                           onClick={openCreate}
-                          className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 border border-indigo-200/80 dark:border-indigo-800 px-2.5 py-1 text-2xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-900 transition-colors cursor-pointer"
+                          className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 px-2.5 py-1 text-2xs font-semibold shadow-2xs transition-colors cursor-pointer"
                         >
                           <Plus size={12} />
                           <span>Créer un brouillon</span>
@@ -371,7 +343,7 @@ function ContentsView() {
               <button
                 type="button"
                 onClick={openCreate}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 dark:bg-indigo-500 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700 dark:hover:bg-indigo-600 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 px-3.5 py-1.5 text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
               >
                 <Plus size={14} />
                 <span>Créer un contenu</span>

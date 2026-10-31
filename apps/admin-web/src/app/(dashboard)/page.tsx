@@ -9,15 +9,16 @@ import {
   CheckCircle2,
   FileText,
   Upload,
-  UserPlus,
+  Users,
   ShieldCheck,
-  Sparkles,
   ArrowRight,
   Send,
   Plus,
+  ExternalLink,
 } from "lucide-react";
-import { contentsApi, ApiError } from "@/lib/api-client";
+import { contentsApi, type Content, ApiError } from "@/lib/api-client";
 import { MetricCard } from "@/components/ui/MetricCard";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { Button } from "@/components/ui/Button";
@@ -34,7 +35,7 @@ type DashboardState =
   | { kind: "loading" }
   | { kind: "no-organization" }
   | { kind: "error" }
-  | { kind: "ready"; counts: Counts };
+  | { kind: "ready"; counts: Counts; recentContents: Content[] };
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -67,6 +68,7 @@ export default function DashboardPage() {
             published: published.meta.total,
             total: all.meta.total,
           },
+          recentContents: all.data.slice(0, 5),
         });
       } catch (error) {
         if (cancelled) return;
@@ -186,239 +188,271 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-8">
-      {/* 1. Bannière d'accueil style Shopify / WordPress */}
-      <div className="relative overflow-hidden rounded-2xl border border-indigo-100 bg-linear-to-r from-indigo-900 via-indigo-950 to-slate-950 p-6 text-white shadow-md dark:border-slate-800">
-        <div className="relative z-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/20 px-3 py-1 text-xs font-semibold text-indigo-300 backdrop-blur-xs">
-              <Sparkles size={13} className="text-amber-400" />
-              <span>Studio Éditorial Bindora</span>
-            </div>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              Bonjour, {user?.name ?? "Éditeur"} 👋
+    <div className="space-y-6">
+      {/* 1. En-tête de page épuré et sobre style Shopify Polaris */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-5">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Tableau de bord
             </h1>
-            <p className="mt-1 text-xs text-indigo-200/80 max-w-xl">
-              Votre espace de collaboration multi-tenant. Rédigez, soumettez pour relecture et publiez vos articles et pages en toute confiance.
-            </p>
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              Espace actif
+            </span>
           </div>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Bienvenue {user?.name ? `${user.name}. ` : ""}Gestion éditoriale, validation de workflow et publication pour votre organisation.
+          </p>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              href="/contents?action=new"
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-500 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-400 active:scale-[0.98] transition-all"
-            >
-              <Plus size={15} />
-              <span>Créer un contenu</span>
-            </Link>
-            <Link
-              href="/contents"
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-slate-900 shadow-sm hover:bg-slate-100 transition-colors"
-            >
-              <FileText size={15} className="text-indigo-600" />
-              <span>Gérer les contenus</span>
-            </Link>
-            <a
-              href="http://localhost:3001"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl border border-indigo-400/30 bg-indigo-900/40 px-4 py-2.5 text-xs font-semibold text-indigo-100 hover:bg-indigo-800/40 transition-colors"
-            >
-              <span>Portail public</span>
-              <ArrowRight size={14} />
-            </a>
-          </div>
+        <div className="flex items-center gap-2.5">
+          <Link
+            href="/contents?action=new"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 px-3.5 py-2 text-xs font-semibold shadow-xs transition-colors"
+          >
+            <Plus size={14} />
+            <span>Créer un contenu</span>
+          </Link>
+          <a
+            href="http://localhost:3001"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 px-3 py-2 text-xs font-medium transition-colors"
+          >
+            <ExternalLink size={13} className="text-slate-400 dark:text-slate-500" />
+            <span>Voir le portail</span>
+          </a>
         </div>
       </div>
 
-      {/* 2. Métriques clés (Cards avec hover moderne et support sombre/clair) */}
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Aperçu de la publication
-          </h2>
-          <span className="text-xs text-slate-400 dark:text-slate-500">
-            Total : {state.counts.total} contenus
-          </span>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <MetricCard
-            label="Brouillons en cours"
-            value={state.counts.draft}
-            href="/contents?status=draft"
-            icon={FileEdit}
-            badge="En création"
-            accentColor="indigo"
-          />
-          <MetricCard
-            label="En attente de relecture"
-            value={state.counts.in_review}
-            href="/contents?status=in_review"
-            badge="À valider"
-            icon={Eye}
-            accentColor="amber"
-          />
-          <MetricCard
-            label="Contenus publiés"
-            value={state.counts.published}
-            href="/contents?status=published"
-            badge="En ligne"
-            icon={CheckCircle2}
-            accentColor="emerald"
-          />
-          <MetricCard
-            label="Total des contenus créés"
-            value={state.counts.total}
-            href="/contents"
-            badge="Multi-tenant"
-            icon={FileText}
-            accentColor="sky"
-          />
-        </div>
+      {/* 2. Indicateurs clés d'exploitation */}
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        <MetricCard
+          label="Brouillons en cours"
+          value={state.counts.draft}
+          href="/contents?status=draft"
+          icon={FileEdit}
+          badge="En rédaction"
+        />
+        <MetricCard
+          label="En attente de relecture"
+          value={state.counts.in_review}
+          href="/contents?status=in_review"
+          badge="À valider"
+          icon={Eye}
+        />
+        <MetricCard
+          label="Contenus publiés en ligne"
+          value={state.counts.published}
+          href="/contents?status=published"
+          badge="En direct"
+          icon={CheckCircle2}
+        />
+        <MetricCard
+          label="Total des contenus"
+          value={state.counts.total}
+          href="/contents"
+          icon={FileText}
+        />
       </div>
 
-      {/* 3. Zone à 2 colonnes : Workflow & Brouillon rapide (WordPress style) */}
+      {/* 3. Zone principale : Contenus récents + Volet latéral d'actions */}
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Colonne gauche : Pipeline de validation éditoriale */}
+        {/* Colonne gauche (2/3) : Table des derniers articles et saisie rapide */}
         <div className="space-y-6 lg:col-span-2">
-          {/* Cycle éditorial interactif */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Workflow éditorial à 7 états
-            </h3>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Chaque contenu suit une gouvernance rigoureuse assurant la conformité et la relecture obligatoire avant mise en ligne.
-            </p>
-
-            <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Étape 1</span>
-                <p className="font-semibold text-slate-900 dark:text-white text-xs mt-1">Brouillon</p>
-                <p className="text-[11px] text-slate-500 mt-0.5">Rédaction par l auteur</p>
+          {/* Tableau des articles récents */}
+          <div className="rounded-xl border border-slate-200/80 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900 overflow-hidden">
+            <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 px-5 py-3.5">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  Articles et contenus récents
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Dernières modifications apportées par votre équipe éditoriale.
+                </p>
               </div>
-
-              <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-3.5 dark:border-amber-900/30 dark:bg-amber-950/20">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Étape 2</span>
-                <p className="font-semibold text-amber-900 dark:text-amber-300 text-xs mt-1">Relecture</p>
-                <p className="text-[11px] text-amber-700/80 dark:text-amber-400/70 mt-0.5">Validation par le reviewer</p>
-              </div>
-
-              <div className="rounded-xl border border-blue-200 bg-blue-50/40 p-3.5 dark:border-blue-900/30 dark:bg-blue-950/20">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Étape 3</span>
-                <p className="font-semibold text-blue-900 dark:text-blue-300 text-xs mt-1">Approbation</p>
-                <p className="text-[11px] text-blue-700/80 dark:text-blue-400/70 mt-0.5">Prêt pour programmation</p>
-              </div>
-
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3.5 dark:border-emerald-900/30 dark:bg-emerald-950/20">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Étape 4</span>
-                <p className="font-semibold text-emerald-900 dark:text-emerald-300 text-xs mt-1">Publication</p>
-                <p className="text-[11px] text-emerald-700/80 dark:text-emerald-400/70 mt-0.5">En ligne sur le sous-domaine</p>
-              </div>
-            </div>
-
-            {/* Raccourcis d actions rapides */}
-            <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-3">
               <Link
                 href="/contents"
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                className="text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white inline-flex items-center gap-1 transition-colors"
               >
-                <FileEdit size={14} className="text-indigo-600 dark:text-indigo-400" />
-                <span>Voir le Kanban éditorial</span>
-              </Link>
-              <Link
-                href="/media"
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-              >
-                <Upload size={14} className="text-indigo-600 dark:text-indigo-400" />
-                <span>Uploader des médias S3</span>
-              </Link>
-              <Link
-                href="/members"
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-              >
-                <UserPlus size={14} className="text-indigo-600 dark:text-indigo-400" />
-                <span>Inviter un collaborateur</span>
+                <span>Voir tout ({state.counts.total})</span>
+                <ArrowRight size={13} />
               </Link>
             </div>
-          </div>
-        </div>
 
-        {/* Colonne droite : Brouillon Rapide inspiré de WordPress */}
-        <div className="space-y-6">
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <FileEdit size={16} className="text-indigo-600 dark:text-indigo-400" />
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Brouillon rapide
-                </h3>
+            {state.recentContents.length === 0 ? (
+              <div className="p-8 text-center">
+                <p className="text-xs text-slate-500 dark:text-slate-400">Aucun contenu créé pour le moment.</p>
+                <Link
+                  href="/contents?action=new"
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 px-3 py-1.5 text-xs font-semibold shadow-2xs transition-colors"
+                >
+                  <Plus size={13} />
+                  <span>Créer le premier article</span>
+                </Link>
               </div>
-              <span className="text-[10px] text-slate-400 font-mono">WordPress style</span>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-950/40 text-slate-500 dark:text-slate-400 font-medium">
+                      <th className="px-5 py-3">Titre de l article</th>
+                      <th className="px-5 py-3">Auteur</th>
+                      <th className="px-5 py-3">Statut</th>
+                      <th className="px-5 py-3">Dernière mise à jour</th>
+                      <th className="px-5 py-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                    {state.recentContents.map((content) => (
+                      <tr key={content.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors">
+                        <td className="px-5 py-3.5">
+                          <Link href="/contents" className="font-semibold text-slate-900 dark:text-white hover:underline truncate block max-w-xs sm:max-w-sm">
+                            {content.title}
+                          </Link>
+                          <span className="font-mono text-[10px] text-slate-400">/articles/{content.slug}</span>
+                        </td>
+                        <td className="px-5 py-3.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                          {content.author?.name ?? "Éditeur"}
+                        </td>
+                        <td className="px-5 py-3.5 whitespace-nowrap">
+                          <StatusBadge status={content.status} />
+                        </td>
+                        <td className="px-5 py-3.5 text-slate-500 whitespace-nowrap">
+                          {content.updated_at ? new Date(content.updated_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "-"}
+                        </td>
+                        <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                          <Link
+                            href="/contents"
+                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+                          >
+                            <span>Ouvrir</span>
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          {/* Brouillon express (style WordPress Quick Draft) */}
+          <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                Brouillon express
+              </h3>
+              <span className="text-[10px] text-slate-400 font-mono">Enregistrement instantané</span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
-              Une idée d article en tête ? Enregistrez-la immédiatement en brouillon.
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
+              Capturez une idée d article. Elle apparaîtra immédiatement dans la colonne Brouillon.
             </p>
 
             <form onSubmit={handleCreateQuickDraft} className="space-y-3">
-              <div>
-                <input
-                  type="text"
-                  placeholder="Titre de votre contenu..."
-                  value={quickTitle}
-                  onChange={(e) => setQuickTitle(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:placeholder-slate-500"
-                  required
-                />
-              </div>
-
-              <div>
-                <textarea
-                  rows={3}
-                  placeholder="Notes, amorce, idées à développer..."
-                  value={quickContent}
-                  onChange={(e) => setQuickContent(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none resize-none dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:placeholder-slate-500"
-                />
-              </div>
-
+              <input
+                type="text"
+                placeholder="Titre de l article..."
+                value={quickTitle}
+                onChange={(e) => setQuickTitle(e.target.value)}
+                className="w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-slate-400 focus:bg-white focus:outline-none dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:placeholder-slate-500 dark:focus:border-slate-600 dark:focus:bg-slate-950"
+                required
+              />
+              <textarea
+                rows={2}
+                placeholder="Notes ou amorce rapide..."
+                value={quickContent}
+                onChange={(e) => setQuickContent(e.target.value)}
+                className="w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-slate-400 focus:bg-white focus:outline-none resize-none dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:placeholder-slate-500 dark:focus:border-slate-600 dark:focus:bg-slate-950"
+              />
               {quickDraftFeedback && (
                 <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
                   {quickDraftFeedback}
                 </p>
               )}
-
               <button
                 type="submit"
                 disabled={isSubmittingQuickDraft || !quickTitle.trim()}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700 disabled:opacity-50 transition-colors cursor-pointer dark:bg-indigo-500 dark:hover:bg-indigo-600"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 px-3.5 py-1.5 text-xs font-semibold shadow-2xs transition-colors disabled:opacity-50 cursor-pointer"
               >
-                <Send size={13} />
-                <span>{isSubmittingQuickDraft ? "Enregistrement..." : "Enregistrer le brouillon"}</span>
+                <Send size={12} />
+                <span>{isSubmittingQuickDraft ? "Enregistrement..." : "Enregistrer"}</span>
               </button>
             </form>
           </div>
+        </div>
 
-          {/* Badge de sécurité & gouvernance */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center gap-2 mb-2">
-              <ShieldCheck size={18} className="text-emerald-600 dark:text-emerald-400" />
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
-                Gouvernance Active
-              </h3>
+        {/* Colonne droite (1/3) : Raccourcis opérationnels et état infrastructure */}
+        <div className="space-y-6">
+          <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 px-1">
+              Actions rapides
+            </h3>
+            <div className="space-y-1">
+              <Link
+                href="/contents?action=new"
+                className="flex items-center justify-between p-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                <span className="flex items-center gap-2">
+                  <FileText size={15} className="text-slate-400" />
+                  Rédiger un article
+                </span>
+                <ArrowRight size={13} className="text-slate-400" />
+              </Link>
+              <Link
+                href="/members"
+                className="flex items-center justify-between p-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                <span className="flex items-center gap-2">
+                  <Users size={15} className="text-slate-400" />
+                  Équipe et permissions
+                </span>
+                <ArrowRight size={13} className="text-slate-400" />
+              </Link>
+              <Link
+                href="/media"
+                className="flex items-center justify-between p-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                <span className="flex items-center gap-2">
+                  <Upload size={15} className="text-slate-400" />
+                  Médiathèque S3
+                </span>
+                <ArrowRight size={13} className="text-slate-400" />
+              </Link>
+              <Link
+                href="/privacy-center"
+                className="flex items-center justify-between p-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                <span className="flex items-center gap-2">
+                  <ShieldCheck size={15} className="text-slate-400" />
+                  Conformité RGPD
+                </span>
+                <ArrowRight size={13} className="text-slate-400" />
+              </Link>
             </div>
-            <ul className="text-xs space-y-1.5 text-slate-600 dark:text-slate-300">
-              <li className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
-                <span>Isolation stricte par base de données</span>
+          </div>
+
+          <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 px-1">
+              Infrastructure active
+            </h3>
+            <ul className="text-xs space-y-2 text-slate-600 dark:text-slate-300">
+              <li className="flex items-center justify-between">
+                <span className="text-slate-500">Organisation</span>
+                <span className="font-medium text-slate-900 dark:text-white">Institut Démo Thiès</span>
               </li>
-              <li className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
-                <span>Cookies HTTP-only sécurisés (Sanctum)</span>
+              <li className="flex items-center justify-between">
+                <span className="text-slate-500">Base de données</span>
+                <span className="font-mono text-[11px] text-slate-700 dark:text-slate-200">MySQL 8 (isolée)</span>
               </li>
-              <li className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
-                <span>Stockage S3 / MinIO avec URL signées</span>
+              <li className="flex items-center justify-between">
+                <span className="text-slate-500">Stockage médias</span>
+                <span className="font-mono text-[11px] text-slate-700 dark:text-slate-200">MinIO S3 actif</span>
+              </li>
+              <li className="flex items-center justify-between">
+                <span className="text-slate-500">Authentification</span>
+                <span className="font-mono text-[11px] text-slate-700 dark:text-slate-200">Sanctum SPA</span>
               </li>
             </ul>
           </div>

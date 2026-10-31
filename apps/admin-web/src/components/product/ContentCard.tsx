@@ -24,12 +24,12 @@ export function ContentCard({ content, myRole, onOpen, onMove }: ContentCardProp
     : "B";
 
   return (
-    <div className="group relative rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-2xs hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500/50 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
+    <div className="group relative rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-2xs hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 hover:shadow-xs transition-colors duration-150">
       <div className="flex items-start justify-between gap-2">
         <button
           type="button"
           onClick={onOpen}
-          className="block w-full text-left font-semibold text-sm text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors cursor-pointer line-clamp-2"
+          className="block w-full text-left font-semibold text-xs text-slate-900 dark:text-slate-100 group-hover:underline transition-colors cursor-pointer line-clamp-2"
         >
           {content.title}
         </button>
@@ -37,9 +37,9 @@ export function ContentCard({ content, myRole, onOpen, onMove }: ContentCardProp
           type="button"
           onClick={onOpen}
           aria-label="Modifier l article"
-          className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-opacity shrink-0 cursor-pointer"
+          className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-opacity shrink-0 cursor-pointer"
         >
-          <Edit3 size={14} />
+          <Edit3 size={13} />
         </button>
       </div>
 
@@ -51,7 +51,7 @@ export function ContentCard({ content, myRole, onOpen, onMove }: ContentCardProp
 
       <div className="mt-3 flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-2.5 text-2xs text-slate-400">
         <div className="flex items-center gap-1.5">
-          <div className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 font-bold text-3xs border border-indigo-100 dark:border-indigo-800/40">
+          <div className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 font-bold text-3xs border border-slate-200 dark:border-slate-700">
             {authorInitials}
           </div>
           <span className="truncate max-w-[90px] text-slate-600 dark:text-slate-300 font-medium">
@@ -88,7 +88,7 @@ export function ContentCard({ content, myRole, onOpen, onMove }: ContentCardProp
                   e.target.value = "";
                 }
               }}
-              className="w-full text-2xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1 text-slate-700 dark:text-slate-300 hover:border-indigo-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
+              className="w-full text-2xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1 text-slate-700 dark:text-slate-300 hover:border-slate-400 dark:hover:border-slate-600 focus:outline-none cursor-pointer"
             >
               <option value="" disabled>Passer à l étape...</option>
               {allowedTransitions.map((status) => (

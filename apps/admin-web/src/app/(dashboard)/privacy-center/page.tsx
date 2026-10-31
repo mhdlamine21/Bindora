@@ -51,8 +51,17 @@ export default function PrivacyCenterPage() {
   }
 
   return (
-    <div>
-      <h1 className="mb-6 text-xl font-medium text-ink">Centre de confidentialite</h1>
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-5">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Centre de confidentialite
+          </h1>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Traitement des demandes d exercice de droits RGPD (acces, rectification, suppression).
+          </p>
+        </div>
+      </div>
 
       {state.kind === "loading" && <Skeleton className="h-48" />}
 

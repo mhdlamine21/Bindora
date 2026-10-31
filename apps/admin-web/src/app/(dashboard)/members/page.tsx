@@ -61,9 +61,16 @@ export default function MembersPage() {
   }
 
   return (
-    <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-xl font-medium text-ink">Membres</h1>
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-5">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Membres
+          </h1>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Gestion des acces, invitations et permissions par role au sein de l organisation.
+          </p>
+        </div>
         {isAdmin && (
           <Button onClick={() => setInviteOpen((open) => !open)}>
             <UserPlus size={16} aria-hidden="true" />
@@ -81,10 +88,10 @@ export default function MembersPage() {
         />
       )}
 
-      <div className="overflow-x-auto rounded-lg border border-border dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs">
         <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="border-b border-border dark:border-slate-800 bg-surface-light dark:bg-slate-950 text-left text-text-muted dark:text-slate-400">
+            <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 text-left text-slate-500 dark:text-slate-400">
               <th scope="col" className="px-4 py-3 font-medium">Membre</th>
               <th scope="col" className="px-4 py-3 font-medium">Role</th>
               <th scope="col" className="px-4 py-3 font-medium">Statut</th>

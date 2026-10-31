@@ -11,7 +11,6 @@ import {
   ArrowRight,
   User,
   Calendar,
-  Sparkles,
 } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
 import { ContentEditor } from "@/components/product/ContentEditor";
@@ -218,15 +217,15 @@ export function ContentSheet({
             )}
 
             {!isCreateMode && (
-              <div className="flex items-center gap-2 border-b border-slate-200 -mb-3">
+              <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 -mb-3">
                 <button
                   type="button"
                   onClick={() => setActiveTab("editor")}
                   className={cn(
                     "flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-all cursor-pointer",
                     activeTab === "editor"
-                      ? "border-indigo-600 text-indigo-700 bg-indigo-50/40 rounded-t-lg"
-                      : "border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                      ? "border-slate-900 text-slate-900 dark:border-white dark:text-white bg-slate-100/70 dark:bg-slate-800/60 rounded-t-lg"
+                      : "border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-850"
                   )}
                 >
                   <FileText size={15} />
@@ -238,8 +237,8 @@ export function ContentSheet({
                   className={cn(
                     "flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-all cursor-pointer",
                     activeTab === "settings"
-                      ? "border-indigo-600 text-indigo-700 bg-indigo-50/40 rounded-t-lg"
-                      : "border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                      ? "border-slate-900 text-slate-900 dark:border-white dark:text-white bg-slate-100/70 dark:bg-slate-800/60 rounded-t-lg"
+                      : "border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-850"
                   )}
                 >
                   <Sliders size={15} />
@@ -251,8 +250,8 @@ export function ContentSheet({
                   className={cn(
                     "flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-all cursor-pointer",
                     activeTab === "history"
-                      ? "border-indigo-600 text-indigo-700 bg-indigo-50/40 rounded-t-lg"
-                      : "border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                      ? "border-slate-900 text-slate-900 dark:border-white dark:text-white bg-slate-100/70 dark:bg-slate-800/60 rounded-t-lg"
+                      : "border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-850"
                   )}
                 >
                   <History size={15} />
@@ -275,13 +274,13 @@ export function ContentSheet({
                     setTitle(event.target.value);
                     if (!slugEdited) setSlug(slugify(event.target.value));
                   }}
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-2.5 text-base font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/10 focus:outline-none disabled:bg-slate-50 dark:disabled:bg-slate-900 disabled:text-slate-500 shadow-2xs"
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-2.5 text-base font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-slate-900 dark:focus:border-white focus:ring-1 focus:ring-slate-900/10 dark:focus:ring-white/10 focus:outline-none disabled:bg-slate-50 dark:disabled:bg-slate-900 disabled:text-slate-500 shadow-2xs"
                 />
               </FormField>
 
               <div className="rounded-lg bg-slate-50 dark:bg-slate-950/60 p-2.5 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 flex items-center justify-between">
                 <span className="font-mono text-slate-500 dark:text-slate-400 truncate">
-                  Lien permanent : <span className="text-indigo-700 dark:text-indigo-400 font-medium">/articles/{slug || "slug-automatique"}</span>
+                  Lien permanent : <span className="text-slate-900 dark:text-white font-medium">/articles/{slug || "slug-automatique"}</span>
                 </span>
                 <span className="text-2xs text-slate-400 dark:text-slate-500">Modifiable dans Paramètres</span>
               </div>
@@ -294,18 +293,18 @@ export function ContentSheet({
                   placeholder="Un résumé concis pour accrocher les lecteurs..."
                   disabled={!isCreateMode && !canEdit}
                   onChange={(event) => setExcerpt(event.target.value)}
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-2 text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/10 focus:outline-none disabled:bg-slate-50 dark:disabled:bg-slate-900 disabled:text-slate-500 shadow-2xs resize-y"
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-2 text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-slate-900 dark:focus:border-white focus:ring-1 focus:ring-slate-900/10 dark:focus:ring-white/10 focus:outline-none disabled:bg-slate-50 dark:disabled:bg-slate-900 disabled:text-slate-500 shadow-2xs resize-y"
                 />
               </FormField>
 
               {!isCreateMode && (
                 <div>
                   <div className="mb-2 flex items-center justify-between">
-                    <label className="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
-                      <Sparkles size={14} className="text-indigo-600" />
+                    <label className="text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                      <FileText size={14} className="text-slate-600 dark:text-slate-400" />
                       <span>Corps de l article (Éditeur de blocs)</span>
                     </label>
-                    <span className="text-xs text-slate-400">Gutenberg / Notion ready</span>
+                    <span className="text-xs text-slate-400 dark:text-slate-500">Markdown & Tiptap</span>
                   </div>
                   <ContentEditor
                     initialContent={editorContent}
@@ -368,9 +367,9 @@ export function ContentSheet({
             <div className="space-y-6">
               {/* Actions de transition autorisées */}
               {allowedTransitions.length > 0 && (
-                <div className="rounded-xl border border-indigo-100 bg-indigo-50/30 p-5 space-y-4">
-                  <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                    <ArrowRight size={16} className="text-indigo-600" />
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-5 space-y-4">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <ArrowRight size={16} className="text-slate-600 dark:text-slate-400" />
                     <span>Faire progresser le workflow éditorial</span>
                   </h3>
 
@@ -381,7 +380,7 @@ export function ContentSheet({
                       value={comment}
                       placeholder="Indiquez les remarques ou corrections..."
                       onChange={(event) => setComment(event.target.value)}
-                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs focus:border-indigo-600 focus:outline-none shadow-2xs"
+                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-3 py-2 text-xs focus:border-slate-900 dark:focus:border-white focus:outline-none shadow-2xs"
                     />
                   </FormField>
 
@@ -402,34 +401,34 @@ export function ContentSheet({
               )}
 
               {/* Historique des étapes */}
-              <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-                <h3 className="text-sm font-semibold text-slate-900 border-b border-slate-100 pb-2">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2">
                   Chronologie des révisions
                 </h3>
                 {history.length === 0 ? (
-                  <p className="text-xs text-slate-500 py-2">Aucun événement de workflow pour le moment.</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 py-2">Aucun événement de workflow pour le moment.</p>
                 ) : (
-                  <div className="relative pl-6 space-y-4 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
+                  <div className="relative pl-6 space-y-4 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-800">
                     {history.map((action) => (
                       <div key={action.id} className="relative group">
-                        <div className="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full border-2 border-white bg-indigo-600 shadow-2xs" />
-                        <div className="rounded-lg border border-slate-200/80 bg-slate-50/50 p-3">
+                        <div className="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full border-2 border-white dark:border-slate-900 bg-slate-900 dark:bg-white shadow-2xs" />
+                        <div className="rounded-lg border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/60 p-3">
                           <div className="flex items-center justify-between text-xs">
-                            <span className="font-semibold text-slate-900">
+                            <span className="font-semibold text-slate-900 dark:text-white">
                               {action.user?.name ?? "Utilisateur"}
                             </span>
-                            <span className="text-slate-400 text-2xs">
+                            <span className="text-slate-400 dark:text-slate-500 text-2xs">
                               {new Date(action.created_at).toLocaleString("fr-FR")}
                             </span>
                           </div>
-                          <p className="text-xs text-slate-700 mt-1">
+                          <p className="text-xs text-slate-700 dark:text-slate-300 mt-1">
                             A changé le statut vers{" "}
-                            <span className="font-semibold text-indigo-700">
+                            <span className="font-semibold text-slate-900 dark:text-white">
                               {STATUS_LABELS[action.to_status] ?? action.to_status}
                             </span>
                           </p>
                           {action.comment && (
-                            <p className="mt-2 rounded bg-white p-2 text-xs text-slate-600 border border-slate-200/60 italic">
+                            <p className="mt-2 rounded bg-white dark:bg-slate-800 p-2 text-xs text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60 italic">
                               « {action.comment} »
                             </p>
                           )}

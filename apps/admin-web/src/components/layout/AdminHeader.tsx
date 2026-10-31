@@ -45,12 +45,9 @@ export function AdminHeader() {
           </span>
         </nav>
 
-        <div className="hidden sm:flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-950/40 dark:text-emerald-400">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
-          </span>
-          <span>Tenant actif</span>
+        <div className="hidden sm:flex items-center gap-1.5 rounded-lg border border-slate-200/90 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-300">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          <span>Institut Démo</span>
         </div>
 
         {/* Barre de recherche globale (WordPress / Shopify Polaris) */}
@@ -61,21 +58,21 @@ export function AdminHeader() {
           />
           <input
             type="search"
-            placeholder="Rechercher des articles, médias... (Ctrl+K)"
-            className="h-9 w-52 sm:w-72 rounded-lg border border-slate-200 bg-slate-50/70 pl-8 pr-4 text-xs text-slate-900 placeholder-slate-400 transition-all focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500 dark:focus:border-indigo-400 dark:focus:bg-slate-950"
+            placeholder="Rechercher... (Ctrl+K)"
+            className="h-8.5 w-48 sm:w-64 rounded-lg border border-slate-200 bg-slate-50/70 pl-8 pr-3 text-xs text-slate-900 placeholder-slate-400 transition-all focus:border-slate-400 focus:bg-white focus:outline-none dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500 dark:focus:border-slate-600 dark:focus:bg-slate-950"
           />
         </div>
       </div>
 
       {/* 2. Actions rapides & Contrôles */}
       <div className="flex items-center gap-2.5">
-        {/* Bouton "+ Créer un contenu" style WordPress Admin bar */}
+        {/* Bouton "+ Créer un contenu" sobre et professionnel */}
         <button
           type="button"
           onClick={handleCreateContentClick}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:bg-indigo-500 dark:hover:bg-indigo-600 cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 cursor-pointer"
         >
-          <Plus size={14} />
+          <Plus size={13} />
           <span>Créer un contenu</span>
         </button>
 
@@ -99,7 +96,7 @@ export function AdminHeader() {
 
         {/* Info rapide utilisateur */}
         <div className="ml-1 flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-tr from-indigo-600 to-indigo-400 text-xs font-bold text-white shadow-2xs">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200">
             {user?.name ? user.name[0].toUpperCase() : "U"}
           </div>
         </div>
