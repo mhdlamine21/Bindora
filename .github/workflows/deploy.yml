@@ -77,9 +77,9 @@ jobs:
       - name: copier les fichiers de deploiement sur le vps
         uses: appleboy/scp-action@v0.1.7
         with:
-          host: ${{ secrets['VPS_HOST'] }}
-          username: ${{ secrets['VPS_USER'] }}
-          key: ${{ secrets['VPS_SSH_KEY'] }}
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
           source: "docker-compose.prod.yml,infra/docker/nginx.production.conf"
           target: "~/bindora"
 
@@ -89,9 +89,9 @@ jobs:
       - name: pull et redemarrage sur le vps
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: ${{ secrets['VPS_HOST'] }}
-          username: ${{ secrets['VPS_USER'] }}
-          key: ${{ secrets['VPS_SSH_KEY'] }}
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
           script: |
             cd ~/bindora
             export TAG=${{ github.ref_name }}

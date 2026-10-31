@@ -229,7 +229,7 @@ export default function ContentsPage() {
         </div>
 
         {/* Basculeur de vue : Kanban vs Liste */}
-        <div className="flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200/80 shrink-0 self-end md:self-auto">
+        <div className="flex items-center rounded-xl bg-slate-100 dark:bg-slate-900 p-1 border border-slate-200/80 dark:border-slate-800 shrink-0 self-end md:self-auto">
           <button
             type="button"
             onClick={() => setViewMode("kanban")}
@@ -238,8 +238,8 @@ export default function ContentsPage() {
             className={cn(
               "flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all cursor-pointer",
               viewMode === "kanban"
-                ? "bg-white text-indigo-700 shadow-2xs font-semibold"
-                : "text-slate-500 hover:text-slate-800"
+                ? "bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-400 shadow-2xs font-semibold"
+                : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
             )}
           >
             <LayoutGrid size={14} />
@@ -253,8 +253,8 @@ export default function ContentsPage() {
             className={cn(
               "flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all cursor-pointer",
               viewMode === "table"
-                ? "bg-white text-indigo-700 shadow-2xs font-semibold"
-                : "text-slate-500 hover:text-slate-800"
+                ? "bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-400 shadow-2xs font-semibold"
+                : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
             )}
           >
             <ListIcon size={14} />
@@ -273,17 +273,17 @@ export default function ContentsPage() {
             return (
               <div
                 key={status}
-                className="w-72 shrink-0 flex flex-col rounded-2xl bg-slate-100/60 p-3.5 border border-slate-200/80 min-h-[500px]"
+                className="w-72 shrink-0 flex flex-col rounded-2xl bg-slate-100/70 dark:bg-slate-900/60 p-3.5 border border-slate-200/80 dark:border-slate-800/80 min-h-[500px]"
               >
                 {/* Header de colonne */}
                 <div className="mb-3 flex items-center justify-between px-1">
                   <div className="flex items-center gap-2">
                     <span className={cn("h-2.5 w-2.5 rounded-full shadow-2xs", style.dot)} />
-                    <span className="text-xs font-bold text-slate-800">
+                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
                       {STATUS_LABELS[status]}
                     </span>
                   </div>
-                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-2xs font-bold text-slate-600 shadow-2xs border border-slate-200/60">
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-white dark:bg-slate-800 px-1.5 text-2xs font-bold text-slate-600 dark:text-slate-300 shadow-2xs border border-slate-200/60 dark:border-slate-700/60">
                     {columnContents.length}
                   </span>
                 </div>
@@ -291,10 +291,10 @@ export default function ContentsPage() {
                 {/* Liste des cartes de contenu */}
                 <div className="flex flex-col gap-2.5 flex-1">
                   {columnContents.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 p-6 text-center text-slate-400 my-auto">
-                      <Inbox size={24} className="stroke-[1.5] text-slate-300 mb-1" />
+                    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800 p-6 text-center text-slate-400 dark:text-slate-500 my-auto">
+                      <Inbox size={24} className="stroke-[1.5] text-slate-300 dark:text-slate-600 mb-1" />
                       <p className="text-xs font-medium">Aucun article</p>
-                      <p className="text-3xs text-slate-400 mt-0.5">à cette étape</p>
+                      <p className="text-3xs text-slate-400 dark:text-slate-500 mt-0.5">à cette étape</p>
                     </div>
                   ) : (
                     columnContents.map((content) => (
@@ -316,18 +316,18 @@ export default function ContentsPage() {
 
       {/* 4. VUE B : Tableau / Liste (WordPress Post Manager) */}
       {viewMode === "table" && (
-        <div className="rounded-2xl border border-slate-200/80 bg-white shadow-2xs overflow-hidden">
+        <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs overflow-hidden">
           {filteredContents.length === 0 ? (
             <div className="p-12 text-center">
-              <Inbox size={36} className="mx-auto text-slate-300 mb-2" />
-              <p className="text-sm font-semibold text-slate-700">Aucun article ne correspond à votre filtre</p>
-              <p className="text-xs text-slate-500 mt-1">Modifiez vos critères ou créez un nouvel article.</p>
+              <Inbox size={36} className="mx-auto text-slate-300 dark:text-slate-600 mb-2" />
+              <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Aucun article ne correspond à votre filtre</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Modifiez vos critères ou créez un nouvel article.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-600">
+                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/70 text-xs font-semibold text-slate-600 dark:text-slate-400">
                     <th className="px-6 py-3.5">Titre de l article</th>
                     <th className="px-6 py-3.5">Auteur</th>
                     <th className="px-6 py-3.5">Statut</th>
@@ -335,11 +335,11 @@ export default function ContentsPage() {
                     <th className="px-6 py-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
                   {filteredContents.map((item) => (
                     <tr
                       key={item.id}
-                      className="group hover:bg-slate-50/70 transition-colors"
+                      className="group hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
                     >
                       <td className="px-6 py-4">
                         <button

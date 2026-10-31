@@ -49,44 +49,46 @@ export default function CookiePreferencesPage() {
 
   return (
     <main className="mx-auto max-w-xl px-4 py-12">
-      <h1 className="text-2xl font-semibold text-slate-900">Preferences cookies</h1>
-      <p className="mt-2 text-sm text-slate-600">
-        Modifiez a tout moment les categories de cookies que vous acceptez.
+      <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Préférences cookies</h1>
+      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+        Modifiez à tout moment les catégories de cookies que vous acceptez.
       </p>
 
       <div className="mt-6 space-y-4">
-        <div className="flex items-center justify-between rounded-md border border-slate-200 p-3">
-          <span className="text-sm">Strictement necessaires</span>
-          <span className="text-xs text-slate-500">Toujours actifs</span>
+        <div className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 p-4 shadow-2xs">
+          <span className="text-sm font-medium text-slate-900 dark:text-slate-200">Strictement nécessaires</span>
+          <span className="text-xs text-slate-500 dark:text-slate-400">Toujours actifs</span>
         </div>
 
-        <label className="flex items-center justify-between rounded-md border border-slate-200 p-3">
-          <span className="text-sm">Cookies de preference</span>
+        <label className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 p-4 shadow-2xs cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-800/60 transition-colors">
+          <span className="text-sm font-medium text-slate-900 dark:text-slate-200">Cookies de préférence</span>
           <input
             type="checkbox"
             checked={preferences}
             onChange={(event) => setPreferences(event.target.checked)}
+            className="h-4 w-4 rounded-sm border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500 dark:bg-slate-800"
           />
         </label>
 
-        <label className="flex items-center justify-between rounded-md border border-slate-200 p-3">
-          <span className="text-sm">Mesure d audience</span>
+        <label className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 p-4 shadow-2xs cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-800/60 transition-colors">
+          <span className="text-sm font-medium text-slate-900 dark:text-slate-200">Mesure d audience</span>
           <input
             type="checkbox"
             checked={analytics}
             onChange={(event) => setAnalytics(event.target.checked)}
+            className="h-4 w-4 rounded-sm border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500 dark:bg-slate-800"
           />
         </label>
       </div>
 
       <button
         onClick={handleSave}
-        className="mt-6 rounded-md bg-indigo-800 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-900"
+        className="mt-6 rounded-xl bg-indigo-800 dark:bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-900 dark:hover:bg-indigo-700 transition-colors cursor-pointer shadow-xs"
       >
-        Enregistrer mes preferences
+        Enregistrer mes préférences
       </button>
 
-      {saved && <p className="mt-3 text-sm text-emerald-700">Preferences enregistrees.</p>}
+      {saved && <p className="mt-3 text-sm font-medium text-emerald-600 dark:text-emerald-400">Préférences enregistrées.</p>}
     </main>
   );
 }

@@ -64,18 +64,18 @@ export default async function ArticlePage({ params }: PageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
       />
       {/* Fil d'Ariane (Breadcrumb) */}
-      <nav aria-label="Fil d Ariane" className="mb-6 flex items-center gap-2 text-xs text-slate-500">
-        <Link href="/" className="hover:text-slate-900 transition-colors">
+      <nav aria-label="Fil d Ariane" className="mb-6 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <Link href="/" className="hover:text-slate-900 dark:hover:text-white transition-colors">
           Accueil
         </Link>
         <span>/</span>
-        <span className="text-slate-800 font-medium truncate max-w-xs">{data.title}</span>
+        <span className="text-slate-800 dark:text-slate-200 font-medium truncate max-w-xs">{data.title}</span>
       </nav>
 
       <article>
-        <h1 className="text-3xl font-semibold text-slate-900">{data.title}</h1>
+        <h1 className="text-3xl font-semibold text-slate-900 dark:text-white">{data.title}</h1>
 
-        <div className="mt-2 flex items-center gap-3 text-sm text-slate-500">
+        <div className="mt-2 flex items-center gap-3 text-sm text-slate-500 dark:text-slate-400">
           <time dateTime={data.published_at}>
             {new Date(data.published_at).toLocaleDateString("fr-FR", {
               day: "numeric",
@@ -83,15 +83,15 @@ export default async function ArticlePage({ params }: PageProps) {
               year: "numeric",
             })}
           </time>
-          {data.category && <span>{data.category.name}</span>}
+          {data.category && <span className="rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-xs text-slate-700 dark:text-slate-300">{data.category.name}</span>}
         </div>
 
-        {data.excerpt && <p className="mt-6 text-lg text-slate-700">{data.excerpt}</p>}
+        {data.excerpt && <p className="mt-6 text-lg text-slate-700 dark:text-slate-300 leading-relaxed">{data.excerpt}</p>}
 
         {/* contenu principal, converti depuis le json tiptap et sanitize
             avant rendu, voir src/lib/render-content.ts */}
         <div
-          className="prose prose-slate mt-6 max-w-none"
+          className="prose prose-slate dark:prose-invert mt-6 max-w-none"
           dangerouslySetInnerHTML={{ __html: renderTiptapToSafeHtml(data.content) }}
         />
 
@@ -100,9 +100,9 @@ export default async function ArticlePage({ params }: PageProps) {
             {data.tags.map((tag) => (
               <span
                 key={tag.id}
-                className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700"
+                className="rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 px-3 py-1 text-xs text-slate-700 dark:text-slate-300 font-medium"
               >
-                {tag.name}
+                #{tag.name}
               </span>
             ))}
           </div>

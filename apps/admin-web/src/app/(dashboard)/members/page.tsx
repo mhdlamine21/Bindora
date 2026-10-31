@@ -81,10 +81,10 @@ export default function MembersPage() {
         />
       )}
 
-      <div className="overflow-x-auto rounded-lg border border-border bg-white">
+      <div className="overflow-x-auto rounded-lg border border-border dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
         <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="border-b border-border bg-surface-light text-left text-text-muted">
+            <tr className="border-b border-border dark:border-slate-800 bg-surface-light dark:bg-slate-950 text-left text-text-muted dark:text-slate-400">
               <th scope="col" className="px-4 py-3 font-medium">Membre</th>
               <th scope="col" className="px-4 py-3 font-medium">Role</th>
               <th scope="col" className="px-4 py-3 font-medium">Statut</th>
@@ -99,10 +99,10 @@ export default function MembersPage() {
                 acceptedAdminCount <= 1;
 
               return (
-                <tr key={membership.id} className="border-b border-border last:border-0">
+                <tr key={membership.id} className="border-b border-border dark:border-slate-800 last:border-0 hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
                   <td className="px-4 py-3">
-                    <p className="text-text-slate">{membership.user?.name}</p>
-                    <p className="text-xs text-text-muted">{membership.user?.email}</p>
+                    <p className="text-text-slate dark:text-slate-100 font-medium">{membership.user?.name}</p>
+                    <p className="text-xs text-text-muted dark:text-slate-400">{membership.user?.email}</p>
                   </td>
                   <td className="px-4 py-3">
                     {isAdmin && !isLastAdmin ? (
@@ -110,7 +110,7 @@ export default function MembersPage() {
                         value={membership.role}
                         onChange={(event) => handleRoleChange(membership, event.target.value)}
                         aria-label={`Role de ${membership.user?.name}`}
-                        className="rounded-md border border-border px-2 py-1 text-xs"
+                        className="rounded-md border border-border dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200 px-2 py-1 text-xs"
                       >
                         {roleOptions.map((option) => (
                           <option key={option.value} value={option.value}>
@@ -124,7 +124,7 @@ export default function MembersPage() {
                   </td>
                   <td className="px-4 py-3">
                     {membership.is_pending ? (
-                      <span className="flex items-center gap-1.5 text-xs text-text-muted">
+                      <span className="flex items-center gap-1.5 text-xs text-text-muted dark:text-slate-400">
                         <Clock size={13} aria-hidden="true" />
                         Invitation en attente
                       </span>
@@ -190,7 +190,7 @@ function InviteForm({ onInvited }: { onInvited: () => void }) {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="mb-4 flex flex-wrap items-end gap-3 rounded-lg border border-border bg-white p-4"
+      className="mb-4 flex flex-wrap items-end gap-3 rounded-lg border border-border dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm"
     >
       <div className="min-w-[200px] flex-1">
         <FormField id="invite-email" label="Adresse e-mail">
@@ -200,7 +200,7 @@ function InviteForm({ onInvited }: { onInvited: () => void }) {
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="w-full rounded-md border border-border px-3 py-2 text-sm focus:border-indigo focus:outline-none"
+            className="w-full rounded-md border border-border dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-3 py-2 text-sm focus:border-indigo focus:outline-none"
           />
         </FormField>
       </div>
@@ -211,7 +211,7 @@ function InviteForm({ onInvited }: { onInvited: () => void }) {
             id="invite-role"
             value={role}
             onChange={(event) => setRole(event.target.value)}
-            className="rounded-md border border-border px-3 py-2 text-sm"
+            className="rounded-md border border-border dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-3 py-2 text-sm"
           >
             {roleOptions.map((option) => (
               <option key={option.value} value={option.value}>

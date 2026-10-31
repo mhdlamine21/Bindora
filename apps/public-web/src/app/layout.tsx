@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import CookieBanner from "@/components/CookieBanner";
 import HydrationMarker from "@/components/HydrationMarker";
+import { ThemeProvider } from "@/lib/theme-context";
+import { PublicHeader } from "@/components/PublicHeader";
+import { PublicFooter } from "@/components/PublicFooter";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -34,11 +37,18 @@ export default function RootLayout({
     <html
       lang="fr"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col bg-surface-warm text-ink">
         <HydrationMarker />
-        {children}
-        <CookieBanner />
+        <ThemeProvider>
+          <PublicHeader />
+          <div className="flex-1">
+            {children}
+          </div>
+          <PublicFooter />
+          <CookieBanner />
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -7,6 +7,7 @@ import { primaryNav } from "@/content/navigation";
 import { Button } from "@/components/ui/Button";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { BindoraLogo } from "@/components/ui/BindoraLogo";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -41,18 +42,22 @@ export function Navbar() {
           <Button href="/contact" className="text-sm">
             Explorer la demo
           </Button>
+          <ThemeToggle />
         </div>
 
-        <button
-          type="button"
-          aria-label={mobileOpen ? "Fermer le menu" : "Ouvrir le menu"}
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-nav"
-          onClick={() => setMobileOpen((open) => !open)}
-          className="rounded-md p-2 text-ink lg:hidden"
-        >
-          {mobileOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
-        </button>
+        <div className="flex items-center gap-2 lg:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            aria-label={mobileOpen ? "Fermer le menu" : "Ouvrir le menu"}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav"
+            onClick={() => setMobileOpen((open) => !open)}
+            className="rounded-md p-2 text-ink"
+          >
+            {mobileOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+          </button>
+        </div>
       </nav>
 
       {mobileOpen && <MobileNav onNavigate={() => setMobileOpen(false)} />}

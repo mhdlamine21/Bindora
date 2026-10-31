@@ -46,7 +46,7 @@ export function AccessibleModal({ title, isOpen, onClose, children }: Accessible
         aria-modal="true"
         aria-labelledby="modal-title"
         tabIndex={-1}
-        className="w-full max-w-md rounded-xl bg-white p-6 shadow-[var(--shadow-elevated)] focus:outline-none"
+        className="w-full max-w-md rounded-xl bg-surface-warm border border-border p-6 shadow-[var(--shadow-elevated)] focus:outline-none"
       >
         <div className="flex items-center justify-between">
           <h2 id="modal-title" className="text-base font-medium text-ink">

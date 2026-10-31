@@ -69,10 +69,10 @@ export default function PrivacyCenterPage() {
       )}
 
       {state.kind === "ready" && state.requests.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-border bg-white">
+        <div className="overflow-x-auto rounded-lg border border-border dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="border-b border-border bg-surface-light text-left text-text-muted">
+              <tr className="border-b border-border dark:border-slate-800 bg-surface-light dark:bg-slate-950 text-left text-text-muted dark:text-slate-400">
                 <th scope="col" className="px-4 py-3 font-medium">E-mail</th>
                 <th scope="col" className="px-4 py-3 font-medium">Type</th>
                 <th scope="col" className="px-4 py-3 font-medium">Statut</th>
@@ -81,10 +81,10 @@ export default function PrivacyCenterPage() {
             </thead>
             <tbody>
               {state.requests.map((request) => (
-                <tr key={request.id} className="border-b border-border last:border-0">
-                  <td className="px-4 py-3 text-text-slate">{request.requester_email}</td>
-                  <td className="px-4 py-3 text-text-slate">{request.type}</td>
-                  <td className="px-4 py-3 text-text-slate">
+                <tr key={request.id} className="border-b border-border dark:border-slate-800 last:border-0 hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
+                  <td className="px-4 py-3 text-text-slate dark:text-slate-200">{request.requester_email}</td>
+                  <td className="px-4 py-3 text-text-slate dark:text-slate-200">{request.type}</td>
+                  <td className="px-4 py-3 text-text-slate dark:text-slate-200">
                     {STATUS_LABELS[request.status] ?? request.status}
                   </td>
                   <td className="px-4 py-3">
@@ -95,7 +95,7 @@ export default function PrivacyCenterPage() {
                       id={`status-${request.id}`}
                       value={request.status}
                       onChange={(event) => updateStatus(request.id, event.target.value)}
-                      className="rounded-md border border-border px-2 py-1 text-xs"
+                      className="rounded-md border border-border dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200 px-2 py-1 text-xs"
                     >
                       {Object.entries(STATUS_LABELS).map(([value, label]) => (
                         <option key={value} value={value}>

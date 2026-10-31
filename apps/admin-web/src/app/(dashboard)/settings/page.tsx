@@ -120,9 +120,9 @@ function DeleteAccountCard({
   }
 
   return (
-    <section className="rounded-lg border border-[#FBE7E7] bg-white p-5">
-      <h2 className="text-sm font-medium text-[#9F1D1D]">Supprimer mon compte</h2>
-      <p className="mt-1.5 text-sm text-text-muted">
+    <section className="rounded-lg border border-red-200 dark:border-red-950/60 bg-white dark:bg-slate-900 p-5 shadow-sm">
+      <h2 className="text-sm font-medium text-red-700 dark:text-red-400">Supprimer mon compte</h2>
+      <p className="mt-1.5 text-sm text-text-muted dark:text-slate-400">
         Votre compte sera anonymise, pas supprime physiquement : l historique editorial
         que vous avez laisse reste preserve.
       </p>
@@ -135,7 +135,7 @@ function DeleteAccountCard({
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="w-full rounded-md border border-border px-3 py-2 text-sm focus:border-indigo focus:outline-none"
+              className="w-full rounded-md border border-border dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-3 py-2 text-sm focus:border-indigo focus:outline-none"
             />
           </FormField>
         </div>
@@ -143,7 +143,7 @@ function DeleteAccountCard({
         <Button
           type="submit"
           disabled={loading || !password}
-          className="bg-[#9F1D1D] hover:bg-[#7F1818]"
+          className="bg-red-700 hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-700 text-white"
         >
           {loading ? "Suppression..." : "Supprimer mon compte"}
         </Button>

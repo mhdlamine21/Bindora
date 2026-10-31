@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { invitationsApi, ApiError } from "@/lib/api-client";
 import { FormField } from "@/components/ui/FormField";
 import { Button } from "@/components/ui/Button";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 function AcceptInvitationForm() {
   const router = useRouter();
@@ -80,8 +81,11 @@ function AcceptInvitationForm() {
 
 export default function AcceptInvitationPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-surface-warm px-4">
-      <div className="w-full max-w-sm rounded-lg border border-border bg-white p-8">
+    <main className="relative flex min-h-screen items-center justify-center bg-surface-warm px-4">
+      <div className="absolute top-4 right-4">
+        <ThemeToggle />
+      </div>
+      <div className="w-full max-w-sm rounded-lg border border-border dark:border-slate-800 bg-white dark:bg-slate-900 p-8 shadow-sm">
         <h1 className="mb-6 text-xl font-medium text-ink">Accepter l invitation</h1>
         <Suspense fallback={null}>
           <AcceptInvitationForm />

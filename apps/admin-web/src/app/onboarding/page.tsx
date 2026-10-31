@@ -7,6 +7,7 @@ import { organizationsApi, ApiError } from "@/lib/api-client";
 import { FormField } from "@/components/ui/FormField";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 // genere un slug a partir du nom, edite ensuite librement par l utilisateur
 function slugify(value: string): string {
@@ -51,8 +52,11 @@ function OnboardingForm() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-surface-warm px-4">
-      <div className="w-full max-w-sm rounded-lg border border-border bg-white p-8 shadow-[var(--shadow-subtle)]">
+    <div className="relative flex min-h-screen items-center justify-center bg-surface-warm px-4">
+      <div className="absolute top-4 right-4">
+        <ThemeToggle />
+      </div>
+      <div className="w-full max-w-sm rounded-lg border border-border dark:border-slate-800 bg-white dark:bg-slate-900 p-8 shadow-[var(--shadow-subtle)]">
         <h1 className="mb-1 text-xl font-medium text-ink">Creer votre organisation</h1>
         <p className="mb-6 text-sm text-text-muted">
           Vous en deviendrez automatiquement administrateur.

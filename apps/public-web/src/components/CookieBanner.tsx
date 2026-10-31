@@ -68,32 +68,34 @@ export default function CookieBanner() {
     <div
       role="dialog"
       aria-label="Preferences cookies"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white p-4 shadow-lg"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xl"
     >
       <div className="mx-auto max-w-3xl">
-        <p className="text-sm text-slate-700">
+        <p className="text-sm text-slate-700 dark:text-slate-300">
           Nous utilisons des cookies necessaires au fonctionnement du site, et avec votre
           accord, des cookies de preference et de mesure d audience.{" "}
-          <a href="/cookies" className="underline">
+          <a href="/cookie-preferences" className="underline hover:text-indigo-600 dark:hover:text-indigo-400">
             En savoir plus
           </a>
         </p>
 
         {showCustomize && (
-          <div className="mt-3 space-y-2 text-sm">
-            <label className="flex items-center gap-2">
+          <div className="mt-3 space-y-2 text-sm text-slate-700 dark:text-slate-300">
+            <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={preferences}
                 onChange={(event) => setPreferences(event.target.checked)}
+                className="h-4 w-4 rounded-sm border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500 dark:bg-slate-800"
               />
               Cookies de preference
             </label>
-            <label className="flex items-center gap-2">
+            <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={analytics}
                 onChange={(event) => setAnalytics(event.target.checked)}
+                className="h-4 w-4 rounded-sm border-slate-300 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500 dark:bg-slate-800"
               />
               Mesure d audience
             </label>
@@ -105,20 +107,20 @@ export default function CookieBanner() {
         <div className="mt-4 flex flex-wrap gap-3">
           <button
             onClick={() => saveChoice(true, true)}
-            className="rounded-md bg-indigo-800 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-900"
+            className="rounded-xl bg-indigo-800 dark:bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-900 dark:hover:bg-indigo-700 transition-colors shadow-2xs"
           >
             Accepter tout
           </button>
           <button
             onClick={() => saveChoice(false, false)}
-            className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-2xs"
           >
             Refuser les cookies non essentiels
           </button>
           {!showCustomize && (
             <button
               onClick={() => setShowCustomize(true)}
-              className="rounded-md px-4 py-2 text-sm font-medium text-indigo-800 underline"
+              className="rounded-xl px-4 py-2 text-sm font-medium text-indigo-700 dark:text-indigo-400 hover:underline"
             >
               Personnaliser
             </button>
@@ -126,7 +128,7 @@ export default function CookieBanner() {
           {showCustomize && (
             <button
               onClick={() => saveChoice(preferences, analytics)}
-              className="rounded-md bg-indigo-800 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-900"
+              className="rounded-xl bg-indigo-800 dark:bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-900 dark:hover:bg-indigo-700 transition-colors shadow-2xs"
             >
               Enregistrer mes choix
             </button>

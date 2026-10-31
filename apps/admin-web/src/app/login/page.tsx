@@ -8,6 +8,7 @@ import Link from "next/link";
 import { LoaderCircle } from "lucide-react";
 import { authApi, ApiError } from "@/lib/api-client";
 import { loginSchema, type LoginFormValues } from "@/lib/auth-schemas";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -38,7 +39,10 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950 px-4">
+    <main className="relative flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950 px-4">
+      <div className="absolute top-4 right-4">
+        <ThemeToggle />
+      </div>
       <div className="w-full max-w-sm rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 shadow-sm">
         <h1 className="mb-6 text-xl font-semibold text-slate-900 dark:text-white">Connexion a Bindora</h1>
 

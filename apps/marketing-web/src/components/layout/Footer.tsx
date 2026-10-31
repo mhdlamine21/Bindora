@@ -6,6 +6,7 @@ import { footerColumns } from "@/content/navigation";
 import { SITE_TAGLINE_FR } from "@/lib/constants";
 import { CookiePreferencesModal } from "@/components/cookies/CookiePreferencesModal";
 import { BindoraLogo } from "@/components/ui/BindoraLogo";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export function Footer() {
   const [cookieModalOpen, setCookieModalOpen] = useState(false);
@@ -42,11 +43,11 @@ export function Footer() {
             © {new Date().getFullYear()} Bindora. Concu au Senegal.
           </p>
 
-          <div className="flex flex-wrap gap-4 text-xs text-text-muted">
+          <div className="flex flex-wrap items-center gap-4 text-xs text-text-muted">
             <button
               type="button"
               onClick={() => setCookieModalOpen(true)}
-              className="hover:text-ink"
+              className="hover:text-ink cursor-pointer"
             >
               Preferences cookies
             </button>
@@ -57,6 +58,7 @@ export function Footer() {
               Politique Cookies
             </Link>
             <span className="text-text-muted">Conformité RGPD & Normes Web</span>
+            <ThemeToggle />
           </div>
         </div>
       </div>

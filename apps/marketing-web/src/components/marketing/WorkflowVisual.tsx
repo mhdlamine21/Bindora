@@ -25,7 +25,7 @@ export function WorkflowVisual({ activeKey = "published" }: WorkflowVisualProps)
                   "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-medium",
                   isDone
                     ? "border-indigo bg-indigo text-white"
-                    : "border-border bg-white text-text-muted"
+                    : "border-border bg-surface-warm text-text-muted"
                 )}
               >
                 {isDone ? <Check size={15} aria-hidden="true" /> : index + 1}

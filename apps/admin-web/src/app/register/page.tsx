@@ -7,6 +7,7 @@ import Link from "next/link";
 import { LoaderCircle } from "lucide-react";
 import { authApi, ApiError } from "@/lib/api-client";
 import { registerSchema, type RegisterFormValues } from "@/lib/auth-schemas";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export default function RegisterPage() {
   const [serverError, setServerError] = useState<string | null>(null);
@@ -41,17 +42,23 @@ export default function RegisterPage() {
 
   if (successMessage) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-        <div className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <h1 className="mb-2 text-lg font-semibold text-slate-900">Verifiez votre boite e-mail</h1>
-          <p className="text-sm text-slate-600">{successMessage}</p>
+      <main className="relative flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950 px-4">
+        <div className="absolute top-4 right-4">
+          <ThemeToggle />
+        </div>
+        <div className="w-full max-w-sm rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center shadow-sm">
+          <h1 className="mb-2 text-lg font-semibold text-slate-900 dark:text-white">Verifiez votre boite e-mail</h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400">{successMessage}</p>
         </div>
       </main>
     );
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950 px-4">
+    <main className="relative flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950 px-4">
+      <div className="absolute top-4 right-4">
+        <ThemeToggle />
+      </div>
       <div className="w-full max-w-sm rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 shadow-sm">
         <h1 className="mb-6 text-xl font-semibold text-slate-900 dark:text-white">Creer un compte Bindora</h1>
 
