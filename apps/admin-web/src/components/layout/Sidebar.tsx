@@ -64,13 +64,13 @@ export function Sidebar() {
         {/* Bouton rapide "Portail public" inspiré de WordPress Admin Bar */}
         <div className="mt-3.5">
           <a
-            href="http://localhost:3001"
+            href={process.env.NEXT_PUBLIC_PUBLIC_URL ?? "http://localhost:3001"}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-between rounded-lg bg-slate-900/90 px-3 py-1.5 text-xs text-slate-300 hover:bg-indigo-950/40 hover:text-indigo-300 hover:border-indigo-800/50 border border-slate-800 transition-all group"
+            className="flex items-center justify-between rounded-lg bg-slate-900/90 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800 hover:text-white hover:border-slate-700 border border-slate-800 transition-all group"
           >
             <span className="truncate text-[11px] font-medium">Voir le site en direct</span>
-            <ExternalLink size={12} className="text-slate-500 group-hover:text-indigo-400 shrink-0" />
+            <ExternalLink size={12} className="text-slate-500 group-hover:text-slate-300 shrink-0" />
           </a>
         </div>
       </div>

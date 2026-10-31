@@ -204,10 +204,10 @@ export function ContentSheet({
 
                 {content.status === "published" && (
                   <a
-                    href={`http://localhost:3001/articles/${content.slug}`}
+                    href={`${process.env.NEXT_PUBLIC_PUBLIC_URL ?? "http://localhost:3001"}/articles/${content.slug}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-indigo-700 hover:text-indigo-900 bg-white px-2.5 py-1 rounded-md border border-slate-200 shadow-2xs hover:bg-slate-50"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-white dark:bg-slate-800 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 shadow-2xs hover:bg-slate-50 dark:hover:bg-slate-700"
                   >
                     <span>Voir l article en ligne</span>
                     <ExternalLink size={12} />

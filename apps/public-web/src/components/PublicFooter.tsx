@@ -13,7 +13,13 @@ export function PublicFooter() {
           - Studio éditorial multi-tenant.
         </p>
 
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
+          <Link
+            href="/cookies"
+            className="hover:text-slate-800 dark:hover:text-slate-200 underline"
+          >
+            Politique cookies
+          </Link>
           <Link
             href="/cookie-preferences"
             className="hover:text-slate-800 dark:hover:text-slate-200 underline"
@@ -21,10 +27,16 @@ export function PublicFooter() {
             Gestion des cookies
           </Link>
           <Link
+            href="/privacy"
+            className="hover:text-slate-800 dark:hover:text-slate-200 underline"
+          >
+            Confidentialité
+          </Link>
+          <Link
             href="/privacy-request"
             className="hover:text-slate-800 dark:hover:text-slate-200 underline"
           >
-            Demande d accès RGPD
+            Demande RGPD
           </Link>
           <ThemeToggle />
         </div>

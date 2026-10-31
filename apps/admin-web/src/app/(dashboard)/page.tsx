@@ -215,7 +215,7 @@ export default function DashboardPage() {
             <span>Créer un contenu</span>
           </Link>
           <a
-            href="http://localhost:3001"
+            href={process.env.NEXT_PUBLIC_PUBLIC_URL ?? "http://localhost:3001"}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 px-3 py-2 text-xs font-medium transition-colors"

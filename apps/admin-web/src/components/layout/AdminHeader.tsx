@@ -78,7 +78,7 @@ export function AdminHeader() {
 
         {/* Voir le site public */}
         <a
-          href="http://localhost:3001"
+          href={process.env.NEXT_PUBLIC_PUBLIC_URL ?? "http://localhost:3001"}
           target="_blank"
           rel="noreferrer"
           className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
