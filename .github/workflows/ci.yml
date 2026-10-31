@@ -15,7 +15,7 @@ jobs:
         app: [admin-web, public-web, marketing-web]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "20"
           cache: "npm"
@@ -37,7 +37,7 @@ jobs:
         app: [admin-web, public-web, marketing-web]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "20"
       - name: audit des dependances npm, echoue sur une vulnerabilite critique
@@ -85,7 +85,7 @@ jobs:
     needs: [lint-frontend]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "20"
           cache: "npm"
@@ -169,7 +169,7 @@ jobs:
               fi
             done
           done
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "20"
       - name: restaurer les permissions des fichiers
