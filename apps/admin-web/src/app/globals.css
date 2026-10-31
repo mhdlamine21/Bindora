@@ -68,6 +68,15 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+input, textarea, select {
+  color: var(--color-ink);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-text-muted);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

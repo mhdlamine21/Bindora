@@ -51,7 +51,7 @@ function AcceptInvitationForm() {
           type="password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          className="w-full rounded-md border border-border px-3 py-2 text-sm focus:border-indigo focus:outline-none"
+          className="w-full rounded-md border border-border bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-3 py-2 text-sm focus:border-indigo focus:outline-none"
         />
       </FormField>
 
@@ -61,7 +61,7 @@ function AcceptInvitationForm() {
           type="password"
           value={passwordConfirmation}
           onChange={(event) => setPasswordConfirmation(event.target.value)}
-          className="w-full rounded-md border border-border px-3 py-2 text-sm focus:border-indigo focus:outline-none"
+          className="w-full rounded-md border border-border bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-3 py-2 text-sm focus:border-indigo focus:outline-none"
         />
       </FormField>
 

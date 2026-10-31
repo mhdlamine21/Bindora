@@ -65,7 +65,7 @@ function OnboardingForm() {
               value={name}
               onChange={(event) => handleNameChange(event.target.value)}
               aria-invalid={!!errors.name}
-              className="w-full rounded-md border border-border px-3 py-2 text-sm focus:border-indigo focus:outline-none"
+              className="w-full rounded-md border border-border bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-3 py-2 text-sm focus:border-indigo focus:outline-none"
             />
           </FormField>
 
@@ -79,7 +79,7 @@ function OnboardingForm() {
               }}
               aria-invalid={!!errors.slug}
               aria-describedby="slug-hint"
-              className="w-full rounded-md border border-border px-3 py-2 text-sm focus:border-indigo focus:outline-none"
+              className="w-full rounded-md border border-border bg-white dark:bg-slate-800 text-slate-900 dark:text-white px-3 py-2 text-sm focus:border-indigo focus:outline-none"
             />
             <p id="slug-hint" className="mt-1 text-xs text-text-muted">
               {slug ? `${slug}.bindora.app` : "utilisee pour l adresse de votre site public"}
