@@ -9,17 +9,29 @@ use App\Models\Membership;
 use App\Models\Organization;
 use App\Models\User;
 
-// responsabilite unique : savoir quelle est l organisation active pour la
-// requete en cours, et verifier qu un utilisateur en fait bien partie
-// ne gere jamais les permissions fines (role des policies) ni les
-// parametres metier de l organisation (role d un autre module)
+/**
+ * Contexte de multi-tenancy pour la requête HTTP en cours.
+ *
+ * Responsabilité unique : encapsuler l'organisation active identifiée
+ * pour la requête et valider l'appartenance de l'utilisateur authentifié.
+ *
+ * Ce service singleton est alimenté exclusivement par le middleware ResolveTenant,
+ * garantissant un point unique de contrôle pour toute la logique métier.
+ */
 class TenancyContext
 {
+    /**
+     * Instance de l'organisation active pour la requête courante.
+     */
     private ?Organization $organization = null;
 
-    // appele une seule fois par le middleware resolvetenant, jamais par
-    // le code metier directement, garantit qu il n y a qu un seul chemin
-    // pour definir l organisation active de la requete
+    /**
+     * Définit l'organisation active après résolution par le middleware.
+     * Si l'organisation est marquée comme suspendue, une exception est immédiatement levée.
+     *
+     * @param Organization|null $organization
+     * @throws TenantSuspendedException
+     */
     public function setOrganization(?Organization $organization): void
     {
         if ($organization !== null && $organization->isSuspended()) {
@@ -29,9 +41,14 @@ class TenancyContext
         $this->organization = $organization;
     }
 
-    // jamais nullable a l usage : si aucune organisation n a ete resolue
-    // le middleware a deja court circuite la requete avant d atteindre
-    // ce point, un controleur n a donc jamais a gerer de cas null
+    /**
+     * Retourne l'organisation active courante.
+     * Garantit un typage non-nullable : si aucune organisation n'a pu être résolue,
+     * l'exception TenantNotResolvedException est levée.
+     *
+     * @return Organization
+     * @throws TenantNotResolvedException
+     */
     public function organization(): Organization
     {
         if ($this->organization === null) {
@@ -41,14 +58,24 @@ class TenancyContext
         return $this->organization;
     }
 
+    /**
+     * Indique si une organisation a été résolue pour la requête.
+     *
+     * @return bool
+     */
     public function hasOrganization(): bool
     {
         return $this->organization !== null;
     }
 
-    // verifie qu un utilisateur donne appartient bien a l organisation
-    // active, leve une exception distincte plutot que de retourner faux
-    // pour forcer le code appelant a traiter le cas d echec explicitement
+    /**
+     * Vérifie de manière stricte que l'utilisateur appartient à l'organisation active
+     * avec une invitation validée (accepted_at non nul).
+     *
+     * @param User $user Utilisateur à contrôler
+     * @return Membership Ligne d'adhésion correspondante
+     * @throws TenantMembershipException Si l'utilisateur n'est pas membre actif
+     */
     public function assertMember(User $user): Membership
     {
         $membership = Membership::query()

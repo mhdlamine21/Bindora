@@ -9,14 +9,25 @@ use App\Models\Membership;
 use App\Models\User;
 use App\Models\WorkflowAction;
 
-// responsabilite unique : decider si une transition d etat est autorisee
-// et l executer, rien d autre, ne connait pas tiptap ni le stockage du
-// contenu, un seul adaptateur donc pas d interface abstraite ici
-// (principe 6 : un adaptateur = seam hypothetique, evite ici)
+/**
+ * Moteur de workflow éditorial de Bindora.
+ * 
+ * Responsabilité unique : valider si un changement d'état (transition)
+ * est autorisé selon l'état actuel et le rôle de l'utilisateur au sein
+ * de l'organisation tenant, puis appliquer la transition et consigner
+ * l'action d'audit correspondante dans workflow_actions.
+ *
+ * Ce composant reste agnostique de l'éditeur riche (TipTap) et du système
+ * de stockage des médias.
+ */
 class ContentWorkflow
 {
-    // table de transitions declarative, seule source de verite des regles
-    // ajouter un etat futur (ex traduction en v2) ne touche que ce tableau
+    /**
+     * Matrice déclarative des transitions d'états autorisées.
+     * Clé niveau 1 : état de départ (from_status)
+     * Clé niveau 2 : état cible (to_status)
+     * Valeur : liste des rôles d'organisation habilités à déclencher la transition
+     */
     private const TRANSITIONS = [
         "draft" => [
             "in_review" => ["author", "editor", "organization_admin"],
@@ -40,6 +51,15 @@ class ContentWorkflow
         ],
     ];
 
+    /**
+     * Vérifie de manière non bloquante si une transition est envisageable pour un utilisateur.
+     * Utilisé notamment pour conditionner l'affichage des boutons d'action dans l'interface.
+     *
+     * @param Content $content Contenu faisant l'objet de la vérification
+     * @param string $to État cible souhaité
+     * @param User $user Utilisateur effectuant la tentative
+     * @return bool Vrai si la transition est permise, faux sinon
+     */
     public function canTransition(Content $content, string $to, User $user): bool
     {
         try {
@@ -51,8 +71,18 @@ class ContentWorkflow
         }
     }
 
-    // execute la transition, enregistre l action dans workflow_actions,
-    // leve une exception distincte selon la cause d echec
+    /**
+     * Applique une transition d'état au contenu, consigne l'historique et persiste les données.
+     * Lève une exception distincte en cas d'état inconnu ou de droit insuffisant.
+     *
+     * @param Content $content Contenu à faire évoluer
+     * @param string $to État cible
+     * @param User $user Auteur de l'action
+     * @param string|null $comment Note ou explication optionnelle pour l'équipe
+     * @return Content Instance du contenu mise à jour
+     * @throws InvalidTransitionException Si la transition n'existe pas dans le graphe d'états
+     * @throws UnauthorizedTransitionException Si le rôle de l'utilisateur ne l'autorise pas
+     */
     public function transition(Content $content, string $to, User $user, ?string $comment = null): Content
     {
         $this->guardTransition($content, $to, $user);
@@ -61,12 +91,14 @@ class ContentWorkflow
 
         $content->status = $to;
 
+        // Définition de l'horodatage initial lors du premier passage en publication
         if ($to === "published" && $content->published_at === null) {
             $content->published_at = now();
         }
 
         $content->save();
 
+        // Enregistrement immuable de l'événement de workflow pour l'audit et la traçabilité
         WorkflowAction::create([
             "content_id" => $content->id,
             "user_id" => $user->id,
@@ -78,6 +110,12 @@ class ContentWorkflow
         return $content;
     }
 
+    /**
+     * Valide les contraintes métier avant toute mutation d'état.
+     *
+     * @throws InvalidTransitionException
+     * @throws UnauthorizedTransitionException
+     */
     private function guardTransition(Content $content, string $to, User $user): void
     {
         $from = $content->status;
@@ -99,6 +137,14 @@ class ContentWorkflow
         }
     }
 
+    /**
+     * Récupère le rôle effectif de l'utilisateur dans l'organisation rattachée au contenu.
+     * Seules les adhésions déjà acceptées (accepted_at non nul) sont prises en compte.
+     *
+     * @param Content $content
+     * @param User $user
+     * @return string|null
+     */
     private function roleFor(Content $content, User $user): ?string
     {
         $membership = Membership::query()

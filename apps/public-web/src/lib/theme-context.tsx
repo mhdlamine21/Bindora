@@ -4,6 +4,12 @@ import React, { createContext, useCallback, useContext, useEffect, useSyncExtern
 
 type Theme = "light" | "dark" | "system";
 
+/**
+ * Gestionnaire réactif de thème (clair / sombre / système) pour le portail public.
+ *
+ * Utilise useSyncExternalStore afin d'éviter les rendus en cascade et synchroniser
+ * sans scintillement le thème stocké dans le localStorage avec la media query du système.
+ */
 interface ThemeContextType {
   theme: Theme;
   resolvedTheme: "light" | "dark";
@@ -16,6 +22,9 @@ const THEME_EVENT = "bindora-public-theme-change";
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+/**
+ * Lit le thème enregistré dans le stockage local ou retourne "system" par défaut.
+ */
 function readStoredTheme(): Theme {
   if (typeof window === "undefined") return "system";
   try {
@@ -26,6 +35,9 @@ function readStoredTheme(): Theme {
   }
 }
 
+/**
+ * Souscription aux événements de changement de thème entre onglets (storage) et fenêtres locales.
+ */
 function subscribeTheme(callback: () => void) {
   if (typeof window === "undefined") return () => {};
   window.addEventListener("storage", callback);
@@ -36,6 +48,9 @@ function subscribeTheme(callback: () => void) {
   };
 }
 
+/**
+ * Souscription à la préférence système utilisateur (prefers-color-scheme: dark).
+ */
 function subscribeSystemDark(callback: () => void) {
   if (typeof window === "undefined") return () => {};
   const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -43,11 +58,17 @@ function subscribeSystemDark(callback: () => void) {
   return () => media.removeEventListener("change", callback);
 }
 
+/**
+ * Lit l'état actuel de la préférence système pour le mode sombre.
+ */
 function readSystemDark(): boolean {
   if (typeof window === "undefined") return false;
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
+/**
+ * Fournisseur de thème appliquant automatiquement la classe '.dark' sur l'élément racine HTML.
+ */
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const theme = useSyncExternalStore<Theme>(subscribeTheme, readStoredTheme, () => "system");
   const systemDark = useSyncExternalStore(subscribeSystemDark, readSystemDark, () => false);

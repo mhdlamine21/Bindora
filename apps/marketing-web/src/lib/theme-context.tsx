@@ -10,6 +10,12 @@ import React, {
 
 type Theme = "light" | "dark" | "system";
 
+/**
+ * Gestionnaire réactif de thème (clair / sombre / système) pour le site Marketing de Bindora.
+ * 
+ * Synchronise les préférences utilisateur stockées avec l'attribut '.dark' sur le document HTML
+ * tout en respectant les requêtes média système sans déclencher de re-renders intempestifs.
+ */
 interface ThemeContextType {
   theme: Theme;
   resolvedTheme: "light" | "dark";
@@ -22,6 +28,9 @@ const THEME_EVENT = "bindora-marketing-theme-change";
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+/**
+ * Récupère le thème persisté en stockage local ou renvoie "system".
+ */
 function readStoredTheme(): Theme {
   if (typeof window === "undefined") return "system";
   try {
@@ -34,6 +43,9 @@ function readStoredTheme(): Theme {
   }
 }
 
+/**
+ * Écouteur pour propager les changements de thème instantanément entre onglets du navigateur.
+ */
 function subscribeTheme(callback: () => void) {
   if (typeof window === "undefined") return () => {};
   window.addEventListener("storage", callback);
@@ -44,6 +56,9 @@ function subscribeTheme(callback: () => void) {
   };
 }
 
+/**
+ * Écouteur pour réagir aux bascules du mode sombre configuré sur le système d'exploitation.
+ */
 function subscribeSystemDark(callback: () => void) {
   if (typeof window === "undefined") return () => {};
   const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -51,11 +66,17 @@ function subscribeSystemDark(callback: () => void) {
   return () => media.removeEventListener("change", callback);
 }
 
+/**
+ * Évalue la condition prefers-color-scheme du navigateur.
+ */
 function readSystemDark(): boolean {
   if (typeof window === "undefined") return false;
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
+/**
+ * Fournisseur de contexte appliquant dynamiquement la classe CSS .dark sur la balise <html>.
+ */
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const theme = useSyncExternalStore<Theme>(
     subscribeTheme,

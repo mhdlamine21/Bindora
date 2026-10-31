@@ -10,7 +10,7 @@ export function PublicFooter() {
           <span className="font-semibold text-slate-700 dark:text-slate-200">
             Bindora CMS
           </span>{" "}
-          — Studio éditorial multi-tenant.
+          - Studio éditorial multi-tenant.
         </p>
 
         <div className="flex items-center gap-4">

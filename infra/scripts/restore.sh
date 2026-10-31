@@ -26,11 +26,9 @@ if [ ! -f "${DUMP_FILE}" ]; then
     exit 1
 fi
 
-echo "=========================================================="
-echo "⚠️  ATTENTION : Restauration de la base de données Bindora"
+echo "Restauration de la base de donnees Bindora"
 echo "Base cible : ${MYSQL_DATABASE} sur conteneur ${MYSQL_CONTAINER}"
 echo "Fichier    : ${DUMP_FILE}"
-echo "=========================================================="
 
 read -p "Êtes-vous certain de vouloir écraser la base actuelle ? (o/N) " -n 1 -r
 echo
@@ -64,6 +62,4 @@ echo "3. Vidage du cache applicatif Laravel..."
 docker exec "${MYSQL_CONTAINER/mysql/api}" php artisan cache:clear || true
 docker exec "${MYSQL_CONTAINER/mysql/api}" php artisan config:clear || true
 
-echo "=========================================================="
-echo "🎉 Restauration terminée avec succès !"
-echo "=========================================================="
+echo "Restauration terminee avec succes."

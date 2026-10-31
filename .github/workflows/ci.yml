@@ -184,13 +184,13 @@ jobs:
         if: failure()
         run: |
           docker compose ps
-          echo "===== api ====="
+          echo "[api]"
           docker compose logs --tail=150 api
-          echo "===== admin-web ====="
+          echo "[admin-web]"
           docker compose logs --tail=100 admin-web
-          echo "===== mailpit ====="
+          echo "[mailpit]"
           docker compose logs --tail=30 mailpit
-          echo "===== laravel.log ====="
+          echo "[laravel.log]"
           docker compose exec -T api sh -c 'tail -n 80 storage/logs/laravel.log 2>/dev/null' || true
       - name: archiver les traces playwright
         if: failure()

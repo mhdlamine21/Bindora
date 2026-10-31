@@ -1,4 +1,4 @@
-# Bindora CMS — Studio & Plateforme SaaS Multi-Tenant
+# Bindora CMS - Studio & Plateforme SaaS Multi-Tenant
 
 <p align="center">
   <img src="apps/admin-web/public/bindora-logo.svg" alt="Bindora CMS Logo" width="340" />
