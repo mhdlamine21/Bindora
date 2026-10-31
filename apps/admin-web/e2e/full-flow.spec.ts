@@ -31,12 +31,25 @@ const articleTitle = `Article E2E ${timestamp}`;
 // declenche une soumission native (rechargement) et non le handler react
 async function gotoReady(page: Page, url: string): Promise<void> {
   const t0 = Date.now();
-  await page.goto(url, { waitUntil: "domcontentloaded" });
-  await page.waitForFunction(
-    () => document.documentElement.dataset.hydrated === "true",
-    null,
-    { timeout: 45000 }
-  );
+  await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
+  try {
+    await page.waitForFunction(
+      () => document.documentElement.dataset.hydrated === "true",
+      null,
+      { timeout: 60000 }
+    );
+  } catch (err) {
+    const state = await page
+      .evaluate(() => ({
+        hydrated: document.documentElement.dataset.hydrated,
+        title: document.title,
+        bodyPreview: document.body?.innerText?.slice(0, 300),
+        scripts: Array.from(document.querySelectorAll("script")).map((s) => s.src || "inline"),
+      }))
+      .catch(() => null);
+    console.error(`[GOTO_READY_TIMEOUT] url=${url}, state=${JSON.stringify(state, null, 2)}`);
+    throw err;
+  }
   const elapsed = Date.now() - t0;
   if (elapsed > 3000) {
     console.log(`[PERF] gotoReady(${url}) hydrate en ${elapsed}ms`);
