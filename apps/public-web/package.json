@@ -11,7 +11,7 @@
   "dependencies": {
     "@tiptap/core": "^3.31.4",
     "@tiptap/html": "^3.31.4",
-    "@tiptap/starter-kit": "^3.31.4",
+    "@tiptap/starter-kit": "^3.32.0",
     "lucide-react": "^1.48.0",
     "next": "16.4.3",
     "next-intl": "^4.14.7",
