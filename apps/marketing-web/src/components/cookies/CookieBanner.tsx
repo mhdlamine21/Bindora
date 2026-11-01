@@ -36,7 +36,7 @@ export function CookieBanner() {
         <div
           role="dialog"
           aria-label="Preferences cookies"
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface-warm p-4 shadow-[var(--shadow-elevated)]"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface-warm p-4 shadow-(--shadow-elevated)"
         >
           <div className="mx-auto flex max-w-4xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-text-slate">

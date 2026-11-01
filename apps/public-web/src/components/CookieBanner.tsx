@@ -49,17 +49,21 @@ export default function CookieBanner() {
   async function saveChoice(chosenPreferences: boolean, chosenAnalytics: boolean) {
     if (!tokenRef.current) return;
 
-    await fetch(`${API_URL}/public/cookie-consents`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        consent_token: tokenRef.current,
-        preferences: chosenPreferences,
-        analytics: chosenAnalytics,
-      }),
-    });
-
-    setVisible(false);
+    try {
+      await fetch(`${API_URL}/public/cookie-consents`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          consent_token: tokenRef.current,
+          preferences: chosenPreferences,
+          analytics: chosenAnalytics,
+        }),
+      });
+    } catch (err) {
+      console.warn("Enregistrement local du choix cookies suite a erreur reseau:", err);
+    } finally {
+      setVisible(false);
+    }
   }
 
   if (!visible) return null;

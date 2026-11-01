@@ -47,7 +47,7 @@ export function Sheet({ title, isOpen, onClose, children, defaultExpanded = fals
         tabIndex={-1}
         className={cn(
           "flex h-full flex-col bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl transition-all duration-300 ease-in-out focus:outline-none",
-          isExpanded ? "w-full max-w-5xl" : "w-full sm:w-[540px] md:w-[680px]"
+          isExpanded ? "w-full max-w-5xl" : "w-full sm:w-135 md:w-170"
         )}
       >
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-6 py-4 bg-slate-50/60 dark:bg-slate-950/60">

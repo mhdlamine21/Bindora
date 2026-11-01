@@ -21,7 +21,7 @@ export function ProductMockup({
   missingAltText,
 }: ProductMockupProps) {
   return (
-    <div className="w-full max-w-sm rounded-xl border border-border bg-surface-warm p-5 shadow-[var(--shadow-medium)]">
+    <div className="w-full max-w-sm rounded-xl border border-border bg-surface-warm p-5 shadow-(--shadow-medium)">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs text-text-muted">{organization}</p>

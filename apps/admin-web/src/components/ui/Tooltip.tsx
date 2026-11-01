@@ -26,7 +26,7 @@ export function Tooltip({ content, children }: TooltipProps) {
         <span
           id={id}
           role="tooltip"
-          className="absolute bottom-full left-1/2 z-10 mb-2 w-max max-w-[220px] -translate-x-1/2 rounded-md bg-ink px-2.5 py-1.5 text-xs text-white shadow-[var(--shadow-medium)]"
+          className="absolute bottom-full left-1/2 z-10 mb-2 w-max max-w-[220px] -translate-x-1/2 rounded-md bg-ink px-2.5 py-1.5 text-xs text-white shadow-(--shadow-medium)"
         >
           {content}
         </span>

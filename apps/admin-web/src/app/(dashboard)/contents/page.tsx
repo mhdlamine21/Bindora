@@ -281,7 +281,7 @@ function ContentsView() {
             return (
               <div
                 key={status}
-                className="w-72 shrink-0 flex flex-col rounded-2xl bg-slate-100/70 dark:bg-slate-900/60 p-3.5 border border-slate-200/80 dark:border-slate-800/80 min-h-[500px]"
+                className="w-72 shrink-0 flex flex-col rounded-2xl bg-slate-100/70 dark:bg-slate-900/60 p-3.5 border border-slate-200/80 dark:border-slate-800/80 min-h-125"
               >
                 {/* Header de colonne */}
                 <div className="mb-3 flex items-center justify-between px-1">

@@ -8,7 +8,7 @@ export function PricingCard({ plan }: { plan: PricingPlan }) {
     <div
       className={cn(
         "flex flex-col rounded-xl border p-6",
-        plan.highlighted ? "border-indigo bg-white shadow-[var(--shadow-elevated)]" : "border-border bg-white"
+        plan.highlighted ? "border-indigo bg-white shadow-(--shadow-elevated)" : "border-border bg-white"
       )}
     >
       <h3 className="text-sm font-medium text-ink">{plan.name}</h3>

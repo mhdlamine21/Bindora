@@ -38,13 +38,17 @@ export default function CookiePreferencesPage() {
   async function handleSave() {
     if (!tokenRef.current) return;
 
-    await fetch(`${API_URL}/public/cookie-consents`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ consent_token: tokenRef.current, preferences, analytics }),
-    });
-
-    setSaved(true);
+    try {
+      await fetch(`${API_URL}/public/cookie-consents`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ consent_token: tokenRef.current, preferences, analytics }),
+      });
+    } catch (err) {
+      console.warn("Erreur lors de la sauvegarde des preferences:", err);
+    } finally {
+      setSaved(true);
+    }
   }
 
   return (

@@ -27,6 +27,10 @@ function OnboardingForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  useEffect(() => {
+    document.documentElement.dataset.hydrated = "true";
+  }, []);
+
   function handleNameChange(value: string) {
     setName(value);
     if (!slugEditedManually) setSlug(slugify(value));
@@ -56,7 +60,7 @@ function OnboardingForm() {
       <div className="absolute top-4 right-4">
         <ThemeToggle />
       </div>
-      <div className="w-full max-w-sm rounded-lg border border-border dark:border-slate-800 bg-white dark:bg-slate-900 p-8 shadow-[var(--shadow-subtle)]">
+      <div className="w-full max-w-sm rounded-lg border border-border dark:border-slate-800 bg-white dark:bg-slate-900 p-8 shadow-(--shadow-subtle)">
         <h1 className="mb-1 text-xl font-medium text-ink">Creer votre organisation</h1>
         <p className="mb-6 text-sm text-text-muted">
           Vous en deviendrez automatiquement administrateur.
