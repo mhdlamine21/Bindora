@@ -25,7 +25,7 @@ export function ContentCard({ content, myRole, onOpen, onMove }: ContentCardProp
 
   return (
     <div className="group relative rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-2xs hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 hover:shadow-xs transition-colors duration-150">
-      <div className="flex items-start justify-between gap-2">
+      <header className="flex items-start justify-between gap-2">
         <button
           type="button"
           onClick={onOpen}
@@ -41,7 +41,7 @@ export function ContentCard({ content, myRole, onOpen, onMove }: ContentCardProp
         >
           <Edit3 size={13} />
         </button>
-      </div>
+      </header>
 
       {content.excerpt && (
         <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
@@ -49,15 +49,15 @@ export function ContentCard({ content, myRole, onOpen, onMove }: ContentCardProp
         </p>
       )}
 
-      <div className="mt-3 flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-2.5 text-2xs text-slate-400">
-        <div className="flex items-center gap-1.5">
-          <div className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 font-bold text-3xs border border-slate-200 dark:border-slate-700">
+      <footer className="mt-3 flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-2.5 text-2xs text-slate-400">
+        <span className="flex items-center gap-1.5">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 font-bold text-3xs border border-slate-200 dark:border-slate-700">
             {authorInitials}
-          </div>
-          <span className="truncate max-w-[90px] text-slate-600 dark:text-slate-300 font-medium">
+          </span>
+          <span className="truncate max-w-22.5 text-slate-600 dark:text-slate-300 font-medium">
             {content.author?.name ?? "Auteur"}
           </span>
-        </div>
+        </span>
 
         {content.published_at ? (
           <span className="flex items-center gap-1 text-slate-500 dark:text-slate-400">
@@ -69,15 +69,13 @@ export function ContentCard({ content, myRole, onOpen, onMove }: ContentCardProp
             {content.type}
           </span>
         )}
-      </div>
+      </footer>
 
       {/* Menu d action de transition rapide accessible */}
       {allowedTransitions.length > 0 && (
-        <div className="mt-3 pt-2.5 border-t border-dashed border-slate-200 dark:border-slate-800">
-          <label htmlFor={`transition-${content.id}`} className="sr-only">
-            Changer le statut de {content.title}
-          </label>
-          <div className="flex items-center gap-1.5">
+        <section className="mt-3 pt-2.5 border-t border-dashed border-slate-200 dark:border-slate-800">
+          <label htmlFor={`transition-${content.id}`} className="flex items-center gap-1.5">
+            <span className="sr-only">Changer le statut</span>
             <ArrowRightCircle size={13} className="text-slate-400 dark:text-slate-500 shrink-0" />
             <select
               id={`transition-${content.id}`}
@@ -90,15 +88,15 @@ export function ContentCard({ content, myRole, onOpen, onMove }: ContentCardProp
               }}
               className="w-full text-2xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1 text-slate-700 dark:text-slate-300 hover:border-slate-400 dark:hover:border-slate-600 focus:outline-none cursor-pointer"
             >
-              <option value="" disabled>Passer à l étape...</option>
+              <option value="" disabled>Passer a l etape...</option>
               {allowedTransitions.map((status) => (
                 <option key={status} value={status}>
-                  → {STATUS_LABELS[status] ?? status}
+                  Deplacer vers {STATUS_LABELS[status] ?? status}
                 </option>
               ))}
             </select>
-          </div>
-        </div>
+          </label>
+        </section>
       )}
     </div>
   );

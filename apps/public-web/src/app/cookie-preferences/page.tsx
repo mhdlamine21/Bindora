@@ -5,12 +5,29 @@ import { useEffect, useRef, useState } from "react";
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 const CONSENT_COOKIE_NAME = "bindora_consent_token";
 
-function getConsentToken(): string | null {
+function generateUuid(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === "x" ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
+function getOrCreateConsentToken(): string {
   const existing = document.cookie
     .split("; ")
     .find((row) => row.startsWith(`${CONSENT_COOKIE_NAME}=`));
 
-  return existing ? existing.split("=")[1] : null;
+  if (existing) {
+    return existing.split("=")[1];
+  }
+
+  const token = generateUuid();
+  document.cookie = `${CONSENT_COOKIE_NAME}=${token}; path=/; max-age=31536000; samesite=lax`;
+  return token;
 }
 
 export default function CookiePreferencesPage() {
@@ -20,10 +37,8 @@ export default function CookiePreferencesPage() {
   const tokenRef = useRef<string | null>(null);
 
   useEffect(() => {
-    const existingToken = getConsentToken();
+    const existingToken = getOrCreateConsentToken();
     tokenRef.current = existingToken;
-
-    if (!existingToken) return;
 
     fetch(`${API_URL}/public/cookie-consents/${existingToken}`)
       .then((response) => response.json())
@@ -32,11 +47,13 @@ export default function CookiePreferencesPage() {
           setPreferences(result.data.preferences);
           setAnalytics(result.data.analytics);
         }
-      });
+      })
+      .catch(() => {});
   }, []);
 
   async function handleSave() {
-    if (!tokenRef.current) return;
+    const token = tokenRef.current ?? getOrCreateConsentToken();
+    tokenRef.current = token;
 
     try {
       await fetch(`${API_URL}/public/cookie-consents`, {
@@ -89,10 +106,10 @@ export default function CookiePreferencesPage() {
         onClick={handleSave}
         className="mt-6 rounded-xl bg-indigo-800 dark:bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-900 dark:hover:bg-indigo-700 transition-colors cursor-pointer shadow-xs"
       >
-        Enregistrer mes préférences
+        Enregistrer mes preferences
       </button>
 
-      {saved && <p className="mt-3 text-sm font-medium text-emerald-600 dark:text-emerald-400">Préférences enregistrées.</p>}
+      {saved && <p className="mt-3 text-sm font-medium text-emerald-600 dark:text-emerald-400">Preferences enregistrees.</p>}
     </main>
   );
 }

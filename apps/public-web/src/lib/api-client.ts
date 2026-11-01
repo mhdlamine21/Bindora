@@ -10,8 +10,12 @@ async function publicFetch<T>(path: string): Promise<T | null> {
   const host = incomingHeaders.get("host") ?? "";
 
   const response = await fetch(`${API_URL}/public${path}`, {
-    headers: { Host: host },
-    next: { revalidate: 60 },
+    headers: {
+      Host: host,
+      "X-Forwarded-Host": host,
+      "X-Original-Host": host,
+    },
+    cache: "no-store",
   });
 
   if (!response.ok) {

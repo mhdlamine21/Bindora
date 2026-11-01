@@ -31,12 +31,10 @@ const articleTitle = `Article E2E ${timestamp}`;
 // declenche une soumission native (rechargement) et non le handler react
 async function gotoReady(page: Page, url: string): Promise<void> {
   const t0 = Date.now();
-  await page.goto(url, { waitUntil: "load", timeout: 60000 });
+  await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
   try {
     await page.waitForFunction(
-      () =>
-        document.documentElement.dataset.hydrated === "true" ||
-        (document.readyState === "complete" && !!document.querySelector("input, form, button[type='submit']")),
+      () => document.documentElement.dataset.hydrated === "true",
       null,
       { timeout: 60000 }
     );
@@ -223,7 +221,11 @@ test.describe.serial("parcours complet bindora", () => {
     await gotoReady(page, `${ADMIN_URL}/contents`);
 
     const card = page.locator("div", { hasText: articleTitle }).last();
+    const transitionDone = page.waitForResponse(
+      (res) => res.url().includes("/transition") && res.ok()
+    );
     await card.locator("select").selectOption({ label: "Deplacer vers Relecture" });
+    await transitionDone;
 
     await expect(page.locator("text=Relecture").first()).toBeVisible();
   });
@@ -256,7 +258,11 @@ test.describe.serial("parcours complet bindora", () => {
     await gotoReady(reviewerPage, `${ADMIN_URL}/contents`);
 
     const card = reviewerPage.locator("div", { hasText: articleTitle }).last();
+    const transitionDone = reviewerPage.waitForResponse(
+      (res) => res.url().includes("/transition") && res.ok()
+    );
     await card.locator("select").selectOption({ label: "Deplacer vers Approuve" });
+    await transitionDone;
 
     await expect(reviewerPage.locator("text=Approuve").first()).toBeVisible();
 
@@ -267,7 +273,11 @@ test.describe.serial("parcours complet bindora", () => {
     await gotoReady(page, `${ADMIN_URL}/contents`);
 
     const card = page.locator("div", { hasText: articleTitle }).last();
+    const transitionDone = page.waitForResponse(
+      (res) => res.url().includes("/transition") && res.ok()
+    );
     await card.locator("select").selectOption({ label: "Deplacer vers Publie" });
+    await transitionDone;
 
     await expect(page.locator("text=Publie").first()).toBeVisible();
   });

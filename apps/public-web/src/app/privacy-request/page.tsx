@@ -49,7 +49,7 @@ export default function PrivacyRequestPage() {
     return (
       <main className="mx-auto max-w-xl px-4 py-16 text-center">
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 shadow-xs">
-          <h1 className="text-xl font-semibold text-slate-900 dark:text-white">Demande envoyée</h1>
+          <h1 className="text-xl font-semibold text-slate-900 dark:text-white">Demande envoyee</h1>
           <p className="mt-3 text-slate-600 dark:text-slate-400">
             Votre demande a bien été reçue et sera traitée selon le cadre applicable.
           </p>

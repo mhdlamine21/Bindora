@@ -183,7 +183,7 @@ function ContentsView() {
           className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 px-3.5 py-2 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
         >
           <Plus size={14} aria-hidden="true" />
-          <span>Créer un contenu</span>
+          <span>Nouveau</span>
         </button>
       </div>
 

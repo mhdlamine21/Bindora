@@ -19,7 +19,7 @@ import { authApi } from "@/lib/api-client";
 import { BindoraLogo } from "@/components/ui/BindoraLogo";
 
 const editorialNav = [
-  { label: "Tableau de bord", href: "/", icon: LayoutDashboard, exact: true },
+  { label: "Vue d ensemble", href: "/", icon: LayoutDashboard, exact: true },
   { label: "Contenus & Articles", href: "/contents", icon: FileText },
   { label: "Médiathèque S3", href: "/media", icon: ImageIcon },
 ];

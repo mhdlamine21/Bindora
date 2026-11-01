@@ -5,6 +5,17 @@ import { useEffect, useRef, useState } from "react";
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 const CONSENT_COOKIE_NAME = "bindora_consent_token";
 
+function generateUuid(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === "x" ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
 // genere un identifiant anonyme, aucune donnee personnelle, stocke
 // uniquement pour retrouver le choix precedent de ce visiteur
 function getOrCreateConsentToken(): string {
@@ -16,7 +27,7 @@ function getOrCreateConsentToken(): string {
     return existing.split("=")[1];
   }
 
-  const token = crypto.randomUUID();
+  const token = generateUuid();
   // cookie strictement necessaire au fonctionnement du bandeau lui meme,
   // peut etre depose sans consentement prealable, explique au visiteur
   document.cookie = `${CONSENT_COOKIE_NAME}=${token}; path=/; max-age=31536000; samesite=lax`;

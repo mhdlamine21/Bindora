@@ -24,10 +24,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->api(prepend: [
             \Illuminate\Cookie\Middleware\EncryptCookies::class,
-            \Illuminate\Session\Middleware\StartSession::class,
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+            \Illuminate\Session\Middleware\StartSession::class,
             \App\Http\Middleware\PurgeLegacyCookies::class,
-            \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
         ]);
 
         $middleware->validateCsrfTokens(except: [
@@ -49,7 +48,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // global scope belongstoorganizationscope ne filtre pas encore correctement
         // corrige suite a validation reelle des tests d isolation cross tenant
         $middleware->priority([
-            \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
+            \Illuminate\Cookie\Middleware\EncryptCookies::class,
+            \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+            \Illuminate\Session\Middleware\StartSession::class,
+            \App\Http\Middleware\PurgeLegacyCookies::class,
             \Illuminate\Auth\Middleware\Authenticate::class,
             \App\Http\Middleware\ResolveTenant::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,

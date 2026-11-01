@@ -97,7 +97,10 @@ export const authApi = {
 
   logout: () => apiRequest<{ message: string }>("/auth/logout", { method: "POST" }, true),
 
-  me: () => apiRequest<AuthUser>("/me"),
+  me: () =>
+    apiRequest<{ data?: AuthUser } & AuthUser>("/me").then((res) =>
+      res.data ? res.data : res
+    ),
 };
 
 export interface Organization {

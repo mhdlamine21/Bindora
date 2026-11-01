@@ -7,7 +7,7 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useAuth } from "@/lib/auth-context";
 
 const breadcrumbTitles: Record<string, string> = {
-  "/": "Tableau de bord",
+  "/": "Vue d ensemble",
   "/contents": "Contenus & Articles",
   "/media": "Médiathèque S3",
   "/members": "Équipe & Rôles",
