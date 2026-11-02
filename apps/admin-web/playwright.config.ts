@@ -13,5 +13,9 @@ export default defineConfig({
   reporter: "list",
   use: {
     trace: "retain-on-failure",
+    channel: process.env.CI ? undefined : "msedge",
+    launchOptions: {
+      args: ["--host-resolver-rules=MAP *.bindora.test 127.0.0.1, MAP bindora.test 127.0.0.1"],
+    },
   },
 });

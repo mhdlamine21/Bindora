@@ -127,7 +127,10 @@ async function fetchInvitationLinkFromMailpit(page: Page, recipientEmail: string
 }
 
 test.describe.serial("parcours complet bindora", () => {
-  test.beforeEach(async ({ page }) => {
+  let page: Page;
+
+  test.beforeAll(async ({ browser }) => {
+    page = await browser.newPage();
     page.on("console", (msg) => {
       const text = msg.text();
       if (!text.includes("_next/hmr")) {
@@ -154,7 +157,11 @@ test.describe.serial("parcours complet bindora", () => {
     });
   });
 
-  test("1. creer un compte", async ({ page }) => {
+  test.afterAll(async () => {
+    await page.close();
+  });
+
+  test("1. creer un compte", async () => {
     await gotoReady(page, `${ADMIN_URL}/register`);
     await page.fill("#name", "Admin E2E");
     await page.fill("#email", adminEmail);
@@ -162,26 +169,12 @@ test.describe.serial("parcours complet bindora", () => {
     await page.fill("#password_confirmation", password);
     await page.click('button[type="submit"]');
 
-    const successHeading = page.getByRole("heading", { name: "Verifiez votre boite e-mail" });
-    const errorAlert = page.locator('[role="alert"]');
-    const fieldErrors = page.locator("p.text-red-700");
-
-    await expect(successHeading.or(errorAlert).or(fieldErrors.first())).toBeVisible({ timeout: 15000 });
-
-    if (await errorAlert.isVisible()) {
-      const errText = await errorAlert.textContent();
-      throw new Error(`[REGISTER SERVER ERROR] ${errText}`);
-    }
-
-    if (await fieldErrors.first().isVisible()) {
-      const errTexts = await fieldErrors.allTextContents();
-      throw new Error(`[REGISTER FIELD ERRORS] ${errTexts.join(" | ")}`);
-    }
-
-    await expect(successHeading).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Verifiez votre boite e-mail" })).toBeVisible({
+      timeout: 15000,
+    });
   });
 
-  test("2. creer une organisation", async ({ page }) => {
+  test("2. creer une organisation", async () => {
     await gotoReady(page, `${ADMIN_URL}/login`);
     await page.fill("#email", adminEmail);
     await page.fill("#password", password);
@@ -204,7 +197,7 @@ test.describe.serial("parcours complet bindora", () => {
     await expect(page.getByText("Tableau de bord")).toBeVisible();
   });
 
-  test("3. creer un article", async ({ page }) => {
+  test("3. creer un article", async () => {
     await gotoReady(page, `${ADMIN_URL}/contents`);
     await page.click('button:has-text("Nouveau")');
 
@@ -217,7 +210,7 @@ test.describe.serial("parcours complet bindora", () => {
     await expect(page.getByText(articleTitle)).toBeVisible();
   });
 
-  test("4. soumettre a relecture", async ({ page }) => {
+  test("4. soumettre a relecture", async () => {
     await gotoReady(page, `${ADMIN_URL}/contents`);
 
     const card = page.locator("div", { hasText: articleTitle }).last();
@@ -230,7 +223,7 @@ test.describe.serial("parcours complet bindora", () => {
     await expect(page.locator("text=Relecture").first()).toBeVisible();
   });
 
-  test("5. valider avec un compte reviewer", async ({ page, browser }) => {
+  test("5. valider avec un compte reviewer", async ({ browser }) => {
     await gotoReady(page, `${ADMIN_URL}/members`);
     await page.click('button:has-text("Inviter un membre")');
     await page.fill("#invite-email", reviewerEmail);
@@ -269,7 +262,7 @@ test.describe.serial("parcours complet bindora", () => {
     await reviewerContext.close();
   });
 
-  test("6. publier avec admin", async ({ page }) => {
+  test("6. publier avec admin", async () => {
     await gotoReady(page, `${ADMIN_URL}/contents`);
 
     const card = page.locator("div", { hasText: articleTitle }).last();
@@ -282,17 +275,17 @@ test.describe.serial("parcours complet bindora", () => {
     await expect(page.locator("text=Publie").first()).toBeVisible();
   });
 
-  test("7. verifier l apparition sur le site public", async ({ page }) => {
+  test("7. verifier l apparition sur le site public", async () => {
     await gotoReady(page, `${PUBLIC_URL}`);
     await expect(page.getByText(articleTitle)).toBeVisible();
   });
 
-  test("8. isolation cross-tenant depuis un autre sous domaine", async ({ page }) => {
+  test("8. isolation cross-tenant depuis un autre sous domaine", async () => {
     await gotoReady(page, "http://association-jappo.bindora.test:3001");
     await expect(page.getByText(articleTitle)).not.toBeVisible();
   });
 
-  test("9. modifier le choix cookies", async ({ page }) => {
+  test("9. modifier le choix cookies", async () => {
     await gotoReady(page, PUBLIC_URL);
     await page.getByRole("button", { name: /Refuser/ }).click();
 
@@ -304,7 +297,7 @@ test.describe.serial("parcours complet bindora", () => {
     await expect(page.getByText("Preferences enregistrees")).toBeVisible();
   });
 
-  test("10. soumettre une demande privacy fictive", async ({ page }) => {
+  test("10. soumettre une demande privacy fictive", async () => {
     await gotoReady(page, `${PUBLIC_URL}/privacy-request`);
     await page.fill("#email", "visiteur-e2e@example.test");
     await page.selectOption("#type", "deletion");

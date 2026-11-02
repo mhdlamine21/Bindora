@@ -2,7 +2,15 @@
 
 import { useState } from "react";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+function getApiUrl(): string {
+  if (process.env.NEXT_PUBLIC_API_URL) {
+    return process.env.NEXT_PUBLIC_API_URL;
+  }
+  if (typeof window !== "undefined" && window.location.hostname.endsWith(".bindora.test")) {
+    return "http://api.bindora.test:8000/api/v1";
+  }
+  return "http://localhost:8000/api/v1";
+}
 
 const TYPE_LABELS: Record<string, string> = {
   access: "Acces a mes donnees",
@@ -23,7 +31,7 @@ export default function PrivacyRequestPage() {
     setStatus("loading");
 
     try {
-      const response = await fetch(`${API_URL}/public/privacy-requests`, {
+      const response = await fetch(`${getApiUrl()}/public/privacy-requests`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

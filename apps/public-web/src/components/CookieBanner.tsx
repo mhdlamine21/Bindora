@@ -2,7 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+function getApiUrl(): string {
+  if (process.env.NEXT_PUBLIC_API_URL) {
+    return process.env.NEXT_PUBLIC_API_URL;
+  }
+  if (typeof window !== "undefined" && window.location.hostname.endsWith(".bindora.test")) {
+    return "http://api.bindora.test:8000/api/v1";
+  }
+  return "http://localhost:8000/api/v1";
+}
 const CONSENT_COOKIE_NAME = "bindora_consent_token";
 
 function generateUuid(): string {
@@ -46,7 +54,7 @@ export default function CookieBanner() {
     const consentToken = getOrCreateConsentToken();
     tokenRef.current = consentToken;
 
-    fetch(`${API_URL}/public/cookie-consents/${consentToken}`)
+    fetch(`${getApiUrl()}/public/cookie-consents/${consentToken}`)
       .then((response) => response.json())
       .then((result) => {
         // aucun choix precedent, ou politique renouvelee depuis : on affiche
@@ -61,7 +69,7 @@ export default function CookieBanner() {
     if (!tokenRef.current) return;
 
     try {
-      await fetch(`${API_URL}/public/cookie-consents`, {
+      await fetch(`${getApiUrl()}/public/cookie-consents`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

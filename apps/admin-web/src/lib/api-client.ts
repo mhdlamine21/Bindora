@@ -1,5 +1,16 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
-const APP_URL = API_URL.replace("/api/v1", "");
+function getApiUrl(): string {
+  if (process.env.NEXT_PUBLIC_API_URL) {
+    return process.env.NEXT_PUBLIC_API_URL;
+  }
+  if (typeof window !== "undefined" && window.location.hostname.endsWith(".bindora.test")) {
+    return "http://api.bindora.test:8000/api/v1";
+  }
+  return "http://localhost:8000/api/v1";
+}
+
+function getAppUrl(): string {
+  return getApiUrl().replace("/api/v1", "");
+}
 
 // classe d erreur dediee pour distinguer une erreur de validation
 // d une erreur reseau ou serveur cote composant appelant
@@ -18,7 +29,7 @@ export class ApiError extends Error {
 // spa cookie authentication, appele une seule fois avant login/register
 async function ensureCsrfCookie(): Promise<void> {
   try {
-    await fetch(`${APP_URL}/sanctum/csrf-cookie`, {
+    await fetch(`${getAppUrl()}/sanctum/csrf-cookie`, {
       credentials: "include",
       signal: AbortSignal.timeout(3000),
     });
@@ -41,7 +52,7 @@ async function apiRequest<T>(
     await ensureCsrfCookie();
   }
 
-  const response = await fetch(`${API_URL}${path}`, {
+  const response = await fetch(`${getApiUrl()}${path}`, {
     ...options,
     credentials: "include",
     headers: {
@@ -240,7 +251,7 @@ export interface MediaAsset {
 }
 
 async function ensureCsrfCookiePublic(): Promise<void> {
-  await fetch(`${APP_URL}/sanctum/csrf-cookie`, { credentials: "include" });
+  await fetch(`${getAppUrl()}/sanctum/csrf-cookie`, { credentials: "include" });
 }
 
 export const mediaApi = {
@@ -272,7 +283,7 @@ export const mediaApi = {
         if (input.visibility) formData.append("visibility", input.visibility);
 
         const xhr = new XMLHttpRequest();
-        xhr.open("POST", `${API_URL}/media`);
+        xhr.open("POST", `${getApiUrl()}/media`);
         xhr.withCredentials = true;
         xhr.setRequestHeader("X-XSRF-TOKEN", token);
         xhr.setRequestHeader("Accept", "application/json");

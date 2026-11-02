@@ -16,7 +16,11 @@ return [
     // domaine scope a .bindora.test en local et .bindora.app en production
     // decision actee lors de la revue securite pour partager le cookie
     // entre admin.bindora.app et api.bindora.app
-    "domain" => env("SESSION_DOMAIN"),
+    "domain" => env("SESSION_DOMAIN") ?: (
+        isset($_SERVER["HTTP_HOST"]) && str_contains($_SERVER["HTTP_HOST"], ".bindora.test")
+            ? "bindora.test"
+            : null
+    ),
     "secure" => (bool) env("SESSION_SECURE_COOKIE", false),
     "http_only" => true,
     "same_site" => env("SESSION_SAME_SITE", "lax"),
