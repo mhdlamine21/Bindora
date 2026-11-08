@@ -1,7 +1,9 @@
 <?php
 
 return [
-    "default" => env("QUEUE_CONNECTION", "redis"),
+    "default" => env("QUEUE_CONNECTION", "sync") === "redis" && ! extension_loaded("redis")
+        ? "sync"
+        : env("QUEUE_CONNECTION", "sync"),
 
     "connections" => [
         "sync" => ["driver" => "sync"],

@@ -1,6 +1,6 @@
+import { Globe } from "lucide-react";
 import Link from "next/link";
 import { ThemeToggle } from "./ThemeToggle";
-import { Globe } from "lucide-react";
 
 export function PublicHeader() {
   return (
