@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { useEditor, EditorContent, type JSONContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import ImageExtension from "@tiptap/extension-image";
 import {
   Bold,
   Italic,
@@ -18,6 +20,8 @@ import {
   Redo2,
   Pilcrow,
   Code2,
+  Image as ImageIcon,
+  Link as LinkIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -28,8 +32,14 @@ interface ContentEditorProps {
 }
 
 export function ContentEditor({ initialContent, onChange, editable }: ContentEditorProps) {
+  const [showImagePrompt, setShowImagePrompt] = useState(false);
+  const [imageUrl, setImageUrl] = useState("");
+  const [imageAlt, setImageAlt] = useState("");
+  const [showLinkPrompt, setShowLinkPrompt] = useState(false);
+  const [linkUrl, setLinkUrl] = useState("");
+
   const editor = useEditor({
-    extensions: [StarterKit],
+    extensions: [StarterKit, ImageExtension],
     content: initialContent ?? "",
     editable,
     immediatelyRender: false,
@@ -42,6 +52,30 @@ export function ContentEditor({ initialContent, onChange, editable }: ContentEdi
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
   const chars = text.length;
   const readingTimeMinutes = Math.max(1, Math.ceil(words / 200));
+
+  function handleInsertImage() {
+    if (!imageUrl.trim() || !editor) return;
+    editor
+      .chain()
+      .focus()
+      .setImage({ src: imageUrl.trim(), alt: imageAlt.trim() || "Illustration" })
+      .run();
+    setImageUrl("");
+    setImageAlt("");
+    setShowImagePrompt(false);
+  }
+
+  function handleInsertLink() {
+    if (!editor) return;
+    if (!linkUrl.trim()) {
+      editor.chain().focus().unsetLink().run();
+      setShowLinkPrompt(false);
+      return;
+    }
+    editor.chain().focus().setLink({ href: linkUrl.trim() }).run();
+    setLinkUrl("");
+    setShowLinkPrompt(false);
+  }
 
   return (
     <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden focus-within:border-indigo-600 focus-within:ring-2 focus-within:ring-indigo-600/10 transition-all">
@@ -161,6 +195,28 @@ export function ContentEditor({ initialContent, onChange, editable }: ContentEdi
             >
               <Minus size={15} aria-hidden="true" />
             </ToolbarButton>
+            <ToolbarButton
+              active={editor.isActive("link") || showLinkPrompt}
+              onClick={() => {
+                setShowImagePrompt(false);
+                setShowLinkPrompt((v) => !v);
+              }}
+              label="Insérer un lien"
+              title="Insérer un lien hypertexte"
+            >
+              <LinkIcon size={14} aria-hidden="true" />
+            </ToolbarButton>
+            <ToolbarButton
+              active={showImagePrompt}
+              onClick={() => {
+                setShowLinkPrompt(false);
+                setShowImagePrompt((v) => !v);
+              }}
+              label="Insérer une image"
+              title="Insérer une image dans l article"
+            >
+              <ImageIcon size={14} aria-hidden="true" />
+            </ToolbarButton>
           </div>
 
           {/* Groupe Historique Undo / Redo */}
@@ -184,6 +240,51 @@ export function ContentEditor({ initialContent, onChange, editable }: ContentEdi
               <Redo2 size={14} aria-hidden="true" />
             </ToolbarButton>
           </div>
+        </div>
+      )}
+
+      {editable && showLinkPrompt && (
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+          <input
+            type="url"
+            value={linkUrl}
+            onChange={(e) => setLinkUrl(e.target.value)}
+            placeholder="https://codezonesn.com/..."
+            className="flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-800 focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={handleInsertLink}
+            className="rounded-md bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white cursor-pointer"
+          >
+            Appliquer le lien
+          </button>
+        </div>
+      )}
+
+      {editable && showImagePrompt && (
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+          <input
+            type="url"
+            value={imageUrl}
+            onChange={(e) => setImageUrl(e.target.value)}
+            placeholder="URL de l image (ex: depuis Médiathèque)..."
+            className="flex-1 min-w-44 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-800 focus:outline-none"
+          />
+          <input
+            type="text"
+            value={imageAlt}
+            onChange={(e) => setImageAlt(e.target.value)}
+            placeholder="Texte alternatif (Alt)..."
+            className="w-40 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-800 focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={handleInsertImage}
+            className="rounded-md bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white cursor-pointer"
+          >
+            Insérer l image
+          </button>
         </div>
       )}
 

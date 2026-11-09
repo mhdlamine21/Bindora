@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth-context";
-import { authApi } from "@/lib/api-client";
+import { authApi, getPublicSiteUrl } from "@/lib/api-client";
 import { BindoraLogo } from "@/components/ui/BindoraLogo";
 
 const editorialNav = [
@@ -42,6 +42,14 @@ export function Sidebar() {
   }
 
   const userInitial = user?.name ? user.name[0].toUpperCase() : "U";
+  const publicUrl = getPublicSiteUrl(user?.active_organization?.slug);
+  const usedBytes = user?.storage_used_bytes ?? 0;
+  const maxBytes = 1024 * 1024 * 1024; // 1 Go
+  const usedPercent = Math.min(100, Math.round((usedBytes / maxBytes) * 100));
+  const usedFormatted =
+    usedBytes >= 1024 * 1024
+      ? `${(usedBytes / (1024 * 1024)).toFixed(1)} Mo`
+      : `${Math.round(usedBytes / 1024)} Ko`;
 
   function isItemActive(item: { href: string; exact?: boolean }) {
     if (item.exact) {
@@ -64,7 +72,7 @@ export function Sidebar() {
         {/* Bouton rapide "Portail public" inspiré de WordPress Admin Bar */}
         <div className="mt-3.5">
           <a
-            href={process.env.NEXT_PUBLIC_PUBLIC_URL ?? "http://localhost:3001"}
+            href={publicUrl}
             target="_blank"
             rel="noreferrer"
             className="flex items-center justify-between rounded-lg bg-slate-900/90 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800 hover:text-white hover:border-slate-700 border border-slate-800 transition-all group"
@@ -146,11 +154,14 @@ export function Sidebar() {
           <span className="text-[10px] text-slate-500 font-mono">S3 Actif</span>
         </div>
         <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
-          <div className="bg-slate-400 dark:bg-slate-300 h-1.5 rounded-full w-[28%]" />
+          <div
+            className="bg-slate-400 dark:bg-slate-300 h-1.5 rounded-full transition-all"
+            style={{ width: `${Math.max(2, usedPercent)}%` }}
+          />
         </div>
         <div className="flex justify-between items-center text-[10px] text-slate-500 mt-1">
           <span>Quota utilisé</span>
-          <span className="font-mono">28% (280 Mo / 1 Go)</span>
+          <span className="font-mono">{usedPercent}% ({usedFormatted} / 1 Go)</span>
         </div>
       </div>
 

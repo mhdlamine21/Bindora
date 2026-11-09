@@ -36,9 +36,12 @@ export function Navbar() {
         </ul>
 
         <div className="hidden items-center gap-4 lg:flex">
-          <Link href="/contact" className="text-sm text-text-muted hover:text-ink">
+          <a
+            href={`${process.env.NEXT_PUBLIC_ADMIN_URL ?? "http://localhost:3000"}/login`}
+            className="text-sm text-text-muted hover:text-ink"
+          >
             Se connecter
-          </Link>
+          </a>
           <Button href="/contact" className="text-sm">
             Explorer la demo
           </Button>

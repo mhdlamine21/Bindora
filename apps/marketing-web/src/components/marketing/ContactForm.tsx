@@ -55,8 +55,12 @@ export function ContactForm() {
       <div className="rounded-lg border border-border bg-white p-6 text-center">
         <p className="text-sm font-medium text-ink">Votre message est pret a etre envoye.</p>
         <p className="mt-1 text-sm text-text-muted">
-          Ce formulaire n est pas encore relie a un envoi reel. Pour nous contacter des
-          maintenant, ecrivez a [a completer].
+          Ce formulaire de demonstration confirme la validation de votre demande. Pour nous
+          contacter directement, ecrivez a{" "}
+          <a href="mailto:contact@bindora.app" className="font-medium text-indigo underline">
+            contact@bindora.app
+          </a>
+          .
         </p>
       </div>
     );

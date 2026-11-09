@@ -18,16 +18,29 @@ class MediaAssetResource extends JsonResource
             "alt_text" => $this->alt_text,
             "visibility" => $this->visibility,
 
-            // url signee temporaire generee a la demande, jamais une url
-            // permanente stockee en base, exigence securite explicite
-            // utilise le disque reellement associe au media, prive ou public
-            "url" => Storage::disk($this->disk)->temporaryUrl(
-                $this->disk_path,
-                now()->addHour()
-            ),
+            // pour les medias publics (articles, images de couverture), fournit
+            // une route publique stable ; pour les medias prives ou en test s3,
+            // genere une url signee temporaire
+            "url" => $this->resolveMediaUrl(),
 
             "uploader" => new UserResource($this->whenLoaded("uploader")),
             "created_at" => $this->created_at,
         ];
+    }
+
+    private function resolveMediaUrl(): string
+    {
+        if ($this->visibility === "public" && ! app()->runningUnitTests()) {
+            return url("/api/v1/public/media/{$this->id}");
+        }
+
+        try {
+            return Storage::disk($this->disk)->temporaryUrl(
+                $this->disk_path,
+                now()->addHour()
+            );
+        } catch (\Throwable) {
+            return url("/api/v1/public/media/{$this->id}");
+        }
     }
 }

@@ -15,6 +15,18 @@ export function PublicFooter() {
 
         <div className="flex flex-wrap items-center gap-4">
           <Link
+            href="/legal-notice"
+            className="hover:text-slate-800 dark:hover:text-slate-200 underline"
+          >
+            Mentions légales
+          </Link>
+          <Link
+            href="/terms"
+            className="hover:text-slate-800 dark:hover:text-slate-200 underline"
+          >
+            CGU
+          </Link>
+          <Link
             href="/cookies"
             className="hover:text-slate-800 dark:hover:text-slate-200 underline"
           >

@@ -16,7 +16,7 @@ import {
   Plus,
   ExternalLink,
 } from "lucide-react";
-import { contentsApi, type Content, ApiError } from "@/lib/api-client";
+import { contentsApi, getPublicSiteUrl, type Content, ApiError } from "@/lib/api-client";
 import { MetricCard } from "@/components/ui/MetricCard";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -215,7 +215,7 @@ export default function DashboardPage() {
             <span>Créer un contenu</span>
           </Link>
           <a
-            href={process.env.NEXT_PUBLIC_PUBLIC_URL ?? "http://localhost:3001"}
+            href={getPublicSiteUrl(user?.active_organization?.slug)}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 px-3 py-2 text-xs font-medium transition-colors"
@@ -308,7 +308,7 @@ export default function DashboardPage() {
                     {state.recentContents.map((content) => (
                       <tr key={content.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors">
                         <td className="px-5 py-3.5">
-                          <Link href="/contents" className="font-semibold text-slate-900 dark:text-white hover:underline truncate block max-w-xs sm:max-w-sm">
+                          <Link href={`/contents?id=${content.id}`} className="font-semibold text-slate-900 dark:text-white hover:underline truncate block max-w-xs sm:max-w-sm">
                             {content.title}
                           </Link>
                           <span className="font-mono text-[10px] text-slate-400">/articles/{content.slug}</span>
@@ -324,7 +324,7 @@ export default function DashboardPage() {
                         </td>
                         <td className="px-5 py-3.5 text-right whitespace-nowrap">
                           <Link
-                            href="/contents"
+                            href={`/contents?id=${content.id}`}
                             className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
                           >
                             <span>Ouvrir</span>
@@ -440,7 +440,9 @@ export default function DashboardPage() {
             <ul className="text-xs space-y-2 text-slate-600 dark:text-slate-300">
               <li className="flex items-center justify-between">
                 <span className="text-slate-500">Organisation</span>
-                <span className="font-medium text-slate-900 dark:text-white">Institut Démo Thiès</span>
+                <span className="font-medium text-slate-900 dark:text-white truncate max-w-44">
+                  {user?.active_organization?.name ?? "Organisation active"}
+                </span>
               </li>
               <li className="flex items-center justify-between">
                 <span className="text-slate-500">Base de données</span>

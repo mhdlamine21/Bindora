@@ -68,9 +68,11 @@ class ContentController extends Controller
             "slug" => $validated["slug"],
             "excerpt" => $validated["excerpt"] ?? null,
             "content" => $validated["content"] ?? null,
+            "cover_image_path" => $validated["cover_image_path"] ?? null,
             "language" => $validated["language"] ?? "fr",
             "seo_title" => $validated["seo_title"] ?? null,
             "seo_description" => $validated["seo_description"] ?? null,
+            "scheduled_at" => $validated["scheduled_at"] ?? null,
         ]);
 
         if (! empty($validated["tags"])) {

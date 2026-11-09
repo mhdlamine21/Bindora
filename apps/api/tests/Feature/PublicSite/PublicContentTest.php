@@ -80,3 +80,31 @@ it("isole le contenu publie entre deux sous domaines differents", function () {
 
     $response->assertNotFound();
 });
+
+it("permet la resolution headless via l en-tete X-Organization-Slug sans sous-domaine et masque l email de l auteur", function () {
+    $organization = Organization::factory()->create([
+        "name" => "CodeZoneSN Blog",
+        "slug" => "codezonesn",
+    ]);
+
+    Content::factory()->create([
+        "organization_id" => $organization->id,
+        "status" => "published",
+        "published_at" => now()->subHour(),
+        "slug" => "architecture-headless-laravel-nextjs",
+    ]);
+
+    $response = $this->getJson("/api/v1/public/contents/architecture-headless-laravel-nextjs", [
+        "X-Organization-Slug" => "codezonesn",
+    ]);
+
+    $response->assertOk();
+    $response->assertJsonPath("data.slug", "architecture-headless-laravel-nextjs");
+    expect($response->json("data.author.email"))->toBeNull();
+
+    $orgResponse = $this->getJson("/api/v1/public/organization", [
+        "X-Organization-Slug" => "codezonesn",
+    ]);
+    $orgResponse->assertOk();
+    $orgResponse->assertJsonPath("data.name", "CodeZoneSN Blog");
+});

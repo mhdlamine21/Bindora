@@ -13,7 +13,7 @@ import {
   User,
   Inbox,
 } from "lucide-react";
-import { contentsApi, membershipsApi, type Content, ApiError } from "@/lib/api-client";
+import { contentsApi, membershipsApi, getPublicSiteUrl, type Content, ApiError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
 import { WORKFLOW_STATUSES, STATUS_LABELS } from "@/lib/content-workflow";
 import { ContentCard } from "@/components/product/ContentCard";
@@ -59,17 +59,31 @@ function ContentsView() {
       .catch(() => setState({ kind: "error" }));
   }
 
-  // Ouverture automatique depuis l URL (ex: ?action=new ou ?new=true)
+  // Ouverture automatique et filtres depuis l URL (?action=new, ?id=..., ?status=..., ?search=...)
   useEffect(() => {
     const action = searchParams.get("action");
     const isNew = searchParams.get("new");
-    if (action === "new" || isNew === "1" || isNew === "true") {
-      const timer = setTimeout(() => {
+    const idParam = searchParams.get("id");
+    const statusParam = searchParams.get("status");
+    const searchParam = searchParams.get("search");
+
+    const timer = setTimeout(() => {
+      if (statusParam) {
+        setSelectedStatus(statusParam);
+      }
+      if (searchParam !== null) {
+        setSearchQuery(searchParam);
+      }
+      if (idParam && !Number.isNaN(Number(idParam))) {
+        setActiveContentId(Number(idParam));
+        setSheetOpen(true);
+      } else if (action === "new" || isNew === "1" || isNew === "true") {
         setActiveContentId(null);
         setSheetOpen(true);
-      }, 0);
-      return () => clearTimeout(timer);
-    }
+      }
+    }, 0);
+
+    return () => clearTimeout(timer);
   }, [searchParams]);
 
   // Écoute de l événement global émis par le bouton du header
@@ -116,7 +130,7 @@ function ContentsView() {
 
   function handleCloseSheet() {
     setSheetOpen(false);
-    if (searchParams.get("action") || searchParams.get("new")) {
+    if (searchParams.get("action") || searchParams.get("new") || searchParams.get("id")) {
       router.replace("/contents");
     }
   }
@@ -415,7 +429,7 @@ function ContentsView() {
                         <div className="flex items-center justify-end gap-2">
                           {item.status === "published" && (
                             <a
-                              href={`http://localhost:3001/articles/${item.slug}`}
+                              href={getPublicSiteUrl(user?.active_organization?.slug, `/articles/${item.slug}`)}
                               target="_blank"
                               rel="noreferrer"
                               title="Voir en ligne"

@@ -1,8 +1,12 @@
 import { Globe } from "lucide-react";
 import Link from "next/link";
 import { ThemeToggle } from "./ThemeToggle";
+import { publicApi } from "@/lib/api-client";
 
-export function PublicHeader() {
+export async function PublicHeader() {
+  const orgRes = await publicApi.getOrganization();
+  const orgName = orgRes?.data?.name ?? "Portail Public";
+
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
@@ -13,7 +17,7 @@ export function PublicHeader() {
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-800 dark:bg-indigo-600 text-white shadow-xs">
             <Globe size={18} />
           </div>
-          <span>Portail Public</span>
+          <span>{orgName}</span>
         </Link>
 
         <div className="flex items-center gap-3 sm:gap-5">

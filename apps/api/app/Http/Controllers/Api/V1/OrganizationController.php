@@ -95,4 +95,36 @@ class OrganizationController extends Controller
 
         return response()->json(["message" => "Organisation active changee."]);
     }
+
+    // mise a jour des parametres de l organisation active (reserve a organization_admin)
+    public function update(Request $request): JsonResponse
+    {
+        $organization = $this->tenancyContext->organization();
+
+        $this->authorize("update", $organization);
+
+        $validated = $request->validate([
+            "name" => ["sometimes", "required", "string", "max:255"],
+            "slug" => [
+                "sometimes",
+                "required",
+                "string",
+                "max:100",
+                "alpha_dash",
+                \Illuminate\Validation\Rule::notIn(["admin", "api", "www", "mail", "cdn", "static"]),
+                \Illuminate\Validation\Rule::unique("organizations", "slug")->ignore($organization->id),
+            ],
+            "sector" => ["nullable", "string", "max:100"],
+            "timezone" => ["sometimes", "required", "string", "max:64"],
+            "primary_color" => ["nullable", "string", "max:20"],
+            "logo_path" => ["nullable", "string", "max:2048"],
+        ]);
+
+        $organization->update($validated);
+
+        return response()->json([
+            "message" => "Organisation mise a jour.",
+            "data" => new OrganizationResource($organization->fresh()),
+        ]);
+    }
 }

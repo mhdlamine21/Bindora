@@ -24,13 +24,13 @@ export function MobileNav({ onNavigate }: MobileNavProps) {
       </ul>
 
       <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
-        <Link
-          href="/contact"
+        <a
+          href={`${process.env.NEXT_PUBLIC_ADMIN_URL ?? "http://localhost:3000"}/login`}
           onClick={onNavigate}
           className="px-3 py-2 text-center text-sm text-text-muted"
         >
           Se connecter
-        </Link>
+        </a>
         <Button href="/contact" className="w-full">
           Explorer la demo
         </Button>

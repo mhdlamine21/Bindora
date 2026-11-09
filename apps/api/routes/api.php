@@ -6,7 +6,9 @@ use App\Http\Controllers\Api\V1\Auth\EmailVerificationController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\PasswordResetController;
+use App\Http\Controllers\Api\V1\Auth\ProfileController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
+use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\ContentController;
 use App\Http\Controllers\Api\V1\CookieConsentController;
 use App\Http\Controllers\Api\V1\MediaController;
@@ -14,6 +16,7 @@ use App\Http\Controllers\Api\V1\MembershipController;
 use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\PrivacyRequestController;
 use App\Http\Controllers\Api\V1\PublicContentController;
+use App\Http\Controllers\Api\V1\TagController;
 use App\Http\Resources\UserResource;
 use Illuminate\Support\Facades\Route;
 
@@ -76,6 +79,8 @@ Route::prefix("v1")->group(function () {
         Route::get("/me", function (\Illuminate\Http\Request $request) {
             return new UserResource($request->user());
         });
+        Route::patch("/me", [ProfileController::class, "update"]);
+        Route::put("/me/password", [ProfileController::class, "updatePassword"]);
 
         // suppression de compte (anonymisation), exigence du document
         // initial jamais exposee avant cette correction
@@ -92,6 +97,7 @@ Route::prefix("v1")->group(function () {
         // resolve.tenant court circuite la requete si aucune n est trouvee
         // email verifie obligatoire sur tout le groupe, meme correction
         Route::middleware(["resolve.tenant:session", "verified"])->group(function () {
+            Route::patch("/organizations", [OrganizationController::class, "update"]);
             Route::delete("/organizations", [OrganizationController::class, "destroy"]);
 
             Route::get("/memberships", [MembershipController::class, "index"]);
@@ -101,6 +107,14 @@ Route::prefix("v1")->group(function () {
             );
             Route::patch("/memberships/{membership}/role", [MembershipController::class, "updateRole"]);
             Route::delete("/memberships/{membership}", [MembershipController::class, "remove"]);
+
+            Route::get("/categories", [CategoryController::class, "index"]);
+            Route::post("/categories", [CategoryController::class, "store"]);
+            Route::delete("/categories/{category}", [CategoryController::class, "destroy"]);
+
+            Route::get("/tags", [TagController::class, "index"]);
+            Route::post("/tags", [TagController::class, "store"]);
+            Route::delete("/tags/{tag}", [TagController::class, "destroy"]);
 
             Route::get("/contents", [ContentController::class, "index"]);
             Route::post("/contents", [ContentController::class, "store"]);
@@ -125,13 +139,18 @@ Route::prefix("v1")->group(function () {
         });
     });
 
+    // media public servi directement par identifiant (images de couverture et articles)
+    Route::get("/public/media/{id}", [PublicContentController::class, "media"])->whereNumber("id");
+
     // endpoints publics, aucune authentification requise, consommes par
-    // public-web, organisation resolue par sous domaine uniquement,
-    // jamais par session, decision actee en revue securite
+    // public-web et les sites externes headless (ex: CodeZoneSN),
+    // organisation resolue par sous-domaine ou en-tete X-Organization-Slug / ?org=
     Route::middleware("resolve.tenant:subdomain")->prefix("public")->group(function () {
+        Route::get("/organization", [PublicContentController::class, "organization"]);
         Route::get("/contents", [PublicContentController::class, "index"]);
         Route::get("/contents/{slug}", [PublicContentController::class, "show"]);
         Route::get("/categories", [PublicContentController::class, "categories"]);
+        Route::get("/tags", [PublicContentController::class, "tags"]);
 
         Route::post("/cookie-consents", [CookieConsentController::class, "store"]);
         Route::get("/cookie-consents/{token}", [CookieConsentController::class, "show"]);

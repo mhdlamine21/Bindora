@@ -19,6 +19,7 @@ class UpdateContentRequest extends FormRequest
         $contentId = $this->route("content")->id;
 
         return [
+            "type" => ["sometimes", Rule::in(["article", "page", "annonce", "evenement"])],
             "title" => ["sometimes", "string", "max:255"],
             "slug" => [
                 "sometimes",
@@ -31,9 +32,18 @@ class UpdateContentRequest extends FormRequest
             ],
             "excerpt" => ["nullable", "string", "max:500"],
             "content" => ["nullable", "array"],
-            "category_id" => ["nullable", "integer", "exists:categories,id"],
+            "cover_image_path" => ["nullable", "string", "max:2048"],
+            "category_id" => [
+                "nullable",
+                "integer",
+                Rule::exists("categories", "id")->where("organization_id", $organizationId),
+            ],
             "tags" => ["nullable", "array"],
-            "tags.*" => ["integer", "exists:tags,id"],
+            "tags.*" => [
+                "integer",
+                Rule::exists("tags", "id")->where("organization_id", $organizationId),
+            ],
+            "language" => ["nullable", "string", "max:5"],
             "seo_title" => ["nullable", "string", "max:255"],
             "seo_description" => ["nullable", "string", "max:500"],
             "scheduled_at" => ["nullable", "date"],

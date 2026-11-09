@@ -1,4 +1,4 @@
-function getApiUrl(): string {
+export function getApiUrl(): string {
   if (process.env.NEXT_PUBLIC_API_URL) {
     return process.env.NEXT_PUBLIC_API_URL;
   }
@@ -6,6 +6,19 @@ function getApiUrl(): string {
     return "http://api.bindora.test:8000/api/v1";
   }
   return "http://localhost:8000/api/v1";
+}
+
+export function getPublicSiteUrl(orgSlug?: string | null, path = ""): string {
+  const cleanPath = path.startsWith("/") || path === "" ? path : `/${path}`;
+  if (typeof window !== "undefined" && window.location.hostname.endsWith(".bindora.test") && orgSlug) {
+    return `http://${orgSlug}.bindora.test:3001${cleanPath}`;
+  }
+  const baseUrl = (process.env.NEXT_PUBLIC_PUBLIC_URL ?? "http://localhost:3001").replace(/\/$/, "");
+  if (!orgSlug) {
+    return `${baseUrl}${cleanPath}`;
+  }
+  const separator = cleanPath.includes("?") ? "&" : "?";
+  return `${baseUrl}${cleanPath}${separator}org=${encodeURIComponent(orgSlug)}`;
 }
 
 function getAppUrl(): string {
@@ -78,11 +91,26 @@ async function apiRequest<T>(
   return data as T;
 }
 
+export interface Organization {
+  id: number;
+  name: string;
+  slug: string;
+  sector: string | null;
+  timezone: string;
+  logo_path?: string | null;
+  primary_color?: string | null;
+  role?: string;
+  created_at?: string;
+}
+
 export interface AuthUser {
   id: number;
   name: string;
   email: string;
   email_verified_at: string | null;
+  active_organization?: Organization | null;
+  organizations?: Array<{ id: number; name: string; slug: string; role: string }>;
+  storage_used_bytes?: number;
 }
 
 export const authApi = {
@@ -114,16 +142,25 @@ export const authApi = {
     ),
 };
 
-export interface Organization {
-  id: number;
-  name: string;
-  slug: string;
-  sector: string | null;
-  timezone: string;
-  created_at: string;
-}
-
 export const accountApi = {
+  updateProfile: (input: { name: string; email: string }) =>
+    apiRequest<{ message: string; data: AuthUser }>(
+      "/me",
+      { method: "PATCH", body: JSON.stringify(input) },
+      true
+    ),
+
+  updatePassword: (input: {
+    current_password: string;
+    password: string;
+    password_confirmation: string;
+  }) =>
+    apiRequest<{ message: string }>(
+      "/me/password",
+      { method: "PUT", body: JSON.stringify(input) },
+      true
+    ),
+
   delete: (password: string) =>
     apiRequest<{ message: string }>(
       "/me",
@@ -149,6 +186,22 @@ export const organizationsApi = {
       true
     ),
 
+  update: (
+    input: Partial<{
+      name: string;
+      slug: string;
+      sector: string | null;
+      timezone: string;
+      primary_color: string | null;
+      logo_path: string | null;
+    }>
+  ) =>
+    apiRequest<{ message: string; data: Organization }>(
+      "/organizations",
+      { method: "PATCH", body: JSON.stringify(input) },
+      true
+    ),
+
   destroy: () => apiRequest<{ message: string }>("/organizations", { method: "DELETE" }, true),
 
   switchTo: (organizationId: number) =>
@@ -159,6 +212,44 @@ export const organizationsApi = {
     ),
 };
 
+export interface CategoryItem {
+  id: number;
+  name: string;
+  slug: string;
+  contents_count?: number;
+}
+
+export interface TagItem {
+  id: number;
+  name: string;
+  slug: string;
+  contents_count?: number;
+}
+
+export const categoriesApi = {
+  list: () => apiRequest<{ data: CategoryItem[] }>("/categories"),
+  create: (input: { name: string; slug?: string }) =>
+    apiRequest<{ message: string; data: CategoryItem }>(
+      "/categories",
+      { method: "POST", body: JSON.stringify(input) },
+      true
+    ),
+  delete: (id: number) =>
+    apiRequest<{ message: string }>(`/categories/${id}`, { method: "DELETE" }, true),
+};
+
+export const tagsApi = {
+  list: () => apiRequest<{ data: TagItem[] }>("/tags"),
+  create: (input: { name: string; slug?: string }) =>
+    apiRequest<{ message: string; data: TagItem }>(
+      "/tags",
+      { method: "POST", body: JSON.stringify(input) },
+      true
+    ),
+  delete: (id: number) =>
+    apiRequest<{ message: string }>(`/tags/${id}`, { method: "DELETE" }, true),
+};
+
 export interface Content {
   id: number;
   type: string;
@@ -167,11 +258,16 @@ export interface Content {
   excerpt: string | null;
   content?: unknown;
   status: string;
+  language?: string;
   cover_image_path: string | null;
+  seo_title?: string | null;
+  seo_description?: string | null;
+  reading_time?: number;
   published_at: string | null;
   scheduled_at: string | null;
   author: { id: number; name: string } | null;
   category: { id: number; name: string; slug: string } | null;
+  tags?: Array<{ id: number; name: string; slug: string }>;
   updated_at: string;
 }
 
@@ -331,6 +427,12 @@ export const contentsApi = {
     slug: string;
     excerpt?: string;
     content?: unknown;
+    category_id?: number | null;
+    tags?: number[];
+    cover_image_path?: string | null;
+    seo_title?: string | null;
+    seo_description?: string | null;
+    scheduled_at?: string | null;
   }) =>
     apiRequest<{ message: string; data: Content }>(
       "/contents",
@@ -340,13 +442,28 @@ export const contentsApi = {
 
   update: (
     id: number,
-    input: Partial<{ title: string; slug: string; excerpt: string; content: unknown }>
+    input: Partial<{
+      type: string;
+      title: string;
+      slug: string;
+      excerpt: string | null;
+      content: unknown;
+      category_id: number | null;
+      tags: number[];
+      cover_image_path: string | null;
+      seo_title: string | null;
+      seo_description: string | null;
+      scheduled_at: string | null;
+    }>
   ) =>
     apiRequest<{ message: string; data: Content }>(
       `/contents/${id}`,
       { method: "PATCH", body: JSON.stringify(input) },
       true
     ),
+
+  delete: (id: number) =>
+    apiRequest<{ message: string }>(`/contents/${id}`, { method: "DELETE" }, true),
 
   transition: (id: number, to: string, comment?: string) =>
     apiRequest<{ message: string; data: Content }>(

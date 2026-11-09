@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 
 export function StickyMobileCTA() {
@@ -21,13 +20,13 @@ export function StickyMobileCTA() {
           </div>
         </div>
 
-        <Link
-          href="/contact"
+        <a
+          href={`${process.env.NEXT_PUBLIC_ADMIN_URL ?? "http://localhost:3000"}/register`}
           className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700 active:scale-95 transition-all"
         >
           <span>Essai gratuit</span>
           <ArrowRight size={13} />
-        </Link>
+        </a>
       </div>
     </div>
   );

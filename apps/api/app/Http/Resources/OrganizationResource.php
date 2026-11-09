@@ -15,6 +15,8 @@ class OrganizationResource extends JsonResource
             "slug" => $this->slug,
             "sector" => $this->sector,
             "timezone" => $this->timezone,
+            "logo_path" => $this->logo_path,
+            "primary_color" => $this->primary_color,
             "created_at" => $this->created_at,
         ];
     }
