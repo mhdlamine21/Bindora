@@ -119,7 +119,7 @@ Ce guide vous permet de tester pas à pas **toutes les fonctionnalités, menus, 
 ## ⚙️ Scénario 6 : Paramètres du CMS & SDK Headless
 
 1. **Accéder aux Paramètres :**
-   - Cliquez sur **"Paramètres du CMS"** dans la barre latérale.
+   - Cliquez sur votre avatar/nom en haut à droite, puis sélectionnez **"Paramètres du CMS"** dans le menu déroulant.
 2. **Mettre à jour l Organisation :**
    - Modifiez le nom ou la couleur principale de votre portail, puis cliquez sur _"Enregistrer l organisation"_.
 3. **Gérer les Taxonomies :**

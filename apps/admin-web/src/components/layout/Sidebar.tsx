@@ -8,7 +8,6 @@ import {
   Image as ImageIcon,
   Users,
   ShieldCheck,
-  Settings,
   ExternalLink,
   HardDrive,
   X,
@@ -28,7 +27,6 @@ const editorialNav = [
 const adminNav = [
   { label: "Équipe & Rôles", href: "/members", icon: Users },
   { label: "Centre RGPD & Droits", href: "/privacy-center", icon: ShieldCheck },
-  { label: "Paramètres du CMS", href: "/settings", icon: Settings },
 ];
 
 interface SidebarProps {
