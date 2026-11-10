@@ -175,3 +175,4 @@ sudo crontab -e
 # Ajout de la ligne (exécuté tous les soirs à 2h du matin) :
 0 2 * * * /opt/bindora/infra/scripts/backup.sh >> /var/log/bindora-backup.log 2>&1
 ```
+

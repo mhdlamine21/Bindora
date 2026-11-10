@@ -1,10 +1,16 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useSyncExternalStore } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useSyncExternalStore,
+} from "react";
 
-type Theme = "light" | "dark" | "system";
+export type Theme = "light" | "dark" | "system";
 
-interface ThemeContextType {
+export interface ThemeContextType {
   theme: Theme;
   resolvedTheme: "light" | "dark";
   setTheme: (theme: Theme) => void;
@@ -16,34 +22,77 @@ const THEME_EVENT = "bindora-theme-change";
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-function getParamOrCookieTheme(): Theme | null {
-  if (typeof window === "undefined") return null;
-
-  // 1. Paramètre URL éventuel ?theme=... (lors de la transition depuis admin)
-  const urlTheme = new URLSearchParams(window.location.search).get("theme");
-  if (urlTheme === "light" || urlTheme === "dark" || urlTheme === "system") {
-    return urlTheme as Theme;
+function getDomainCookieAttribute(): string {
+  if (typeof window === "undefined") return "";
+  const host = window.location.hostname;
+  if (host.endsWith(".bindora.test")) {
+    return "; domain=.bindora.test";
   }
-
-  // 2. Cookie partagé bindora-theme
-  if (typeof document !== "undefined") {
-    const match = document.cookie.match(/bindora-theme=([^;]+)/);
-    if (match && (match[1] === "light" || match[1] === "dark" || match[1] === "system")) {
-      return match[1] as Theme;
-    }
+  if (host.endsWith(".bindora.app")) {
+    return "; domain=.bindora.app";
   }
+  if (host.endsWith(".bindora.com")) {
+    return "; domain=.bindora.com";
+  }
+  return "";
+}
 
+function getCookieTheme(): Theme | null {
+  if (typeof document === "undefined") return null;
+  const match = document.cookie.match(/bindora-theme=([^;]+)/);
+  if (match && (match[1] === "light" || match[1] === "dark" || match[1] === "system")) {
+    return match[1] as Theme;
+  }
   return null;
 }
 
-function readStoredTheme(): Theme {
+function getUrlParamTheme(): Theme | null {
+  if (typeof window === "undefined") return null;
+  const param = new URLSearchParams(window.location.search).get("theme");
+  if (param === "light" || param === "dark" || param === "system") {
+    return param as Theme;
+  }
+  return null;
+}
+
+export function writeThemePersistence(newTheme: Theme) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(STORAGE_KEY, newTheme);
+  } catch {}
+  try {
+    const domainPart = getDomainCookieAttribute();
+    document.cookie = `bindora-theme=${newTheme}; path=/${domainPart}; max-age=31536000; SameSite=Lax`;
+  } catch {}
+}
+
+export function readStoredTheme(): Theme {
   if (typeof window === "undefined") return "system";
   try {
-    const fromParamOrCookie = getParamOrCookieTheme();
-    if (fromParamOrCookie) return fromParamOrCookie;
+    // 1. Paramètre URL prioritaire (transition directe par lien externe)
+    const fromUrl = getUrlParamTheme();
+    if (fromUrl) {
+      writeThemePersistence(fromUrl);
+      return fromUrl;
+    }
 
+    // 2. Cookie partagé multi-ports (localhost:3000/3001/3002) et multi-domaines
+    const fromCookie = getCookieTheme();
+    if (fromCookie) {
+      try {
+        localStorage.setItem(STORAGE_KEY, fromCookie);
+      } catch {}
+      return fromCookie;
+    }
+
+    // 3. LocalStorage
     const stored = localStorage.getItem(STORAGE_KEY);
-    return stored === "light" || stored === "dark" || stored === "system" ? stored : "system";
+    if (stored === "light" || stored === "dark" || stored === "system") {
+      writeThemePersistence(stored);
+      return stored;
+    }
+
+    return "system";
   } catch {
     return "system";
   }
@@ -51,11 +100,30 @@ function readStoredTheme(): Theme {
 
 function subscribeTheme(callback: () => void) {
   if (typeof window === "undefined") return () => {};
+
+  let lastTheme = readStoredTheme();
+  const checkChange = () => {
+    const current = readStoredTheme();
+    if (current !== lastTheme) {
+      lastTheme = current;
+      callback();
+    }
+  };
+
   window.addEventListener("storage", callback);
   window.addEventListener(THEME_EVENT, callback);
+  window.addEventListener("focus", checkChange);
+  document.addEventListener("visibilitychange", checkChange);
+
+  // Intervalle de synchronisation en arrière-plan pour fenêtres côte à côte
+  const interval = setInterval(checkChange, 1000);
+
   return () => {
     window.removeEventListener("storage", callback);
     window.removeEventListener(THEME_EVENT, callback);
+    window.removeEventListener("focus", checkChange);
+    document.removeEventListener("visibilitychange", checkChange);
+    clearInterval(interval);
   };
 }
 
@@ -83,11 +151,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, [resolvedTheme]);
 
   const setTheme = useCallback((newTheme: Theme) => {
-    try {
-      localStorage.setItem(STORAGE_KEY, newTheme);
-      document.cookie = `bindora-theme=${newTheme}; path=/; max-age=31536000; SameSite=Lax`;
-      window.dispatchEvent(new Event(THEME_EVENT));
-    } catch {}
+    writeThemePersistence(newTheme);
+    window.dispatchEvent(new Event(THEME_EVENT));
   }, []);
 
   const toggleTheme = useCallback(() => {

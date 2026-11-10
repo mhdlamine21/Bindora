@@ -28,9 +28,6 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: SITE_NAME,
     description: SITE_TAGLINE_FR,
-    // pas d image open graph pour le moment, le logo sera integre plus
-    // tard et og-image.png sera genere a ce moment la, voir le checklist
-    // de captures d ecran pour le rappel
   },
   twitter: {
     card: "summary",
@@ -46,6 +43,28 @@ export const metadata: Metadata = {
     apple: "/bindora-icon.svg",
   },
 };
+
+const themeInitScript = `
+(function() {
+  try {
+    var match = document.cookie.match(/bindora-theme=([^;]+)/);
+    var urlParam = new URLSearchParams(window.location.search).get('theme');
+    var theme = urlParam || (match ? match[1] : null) || localStorage.getItem('bindora-theme');
+    if (urlParam && (urlParam === 'light' || urlParam === 'dark' || urlParam === 'system')) {
+      var isSub = window.location.hostname.endsWith('.bindora.test') || window.location.hostname.endsWith('.bindora.app') || window.location.hostname.endsWith('.bindora.com');
+      var domain = isSub ? '; domain=.' + window.location.hostname.split('.').slice(-2).join('.') : '';
+      document.cookie = 'bindora-theme=' + urlParam + '; path=/' + domain + '; max-age=31536000; SameSite=Lax';
+      localStorage.setItem('bindora-theme', urlParam);
+    }
+    var isDark = theme === 'dark' || ((!theme || theme === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    if (isDark) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  } catch (e) {}
+})();
+`;
 
 export default function RootLayout({
   children,
@@ -80,8 +99,10 @@ export default function RootLayout({
     <html
       lang="fr"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

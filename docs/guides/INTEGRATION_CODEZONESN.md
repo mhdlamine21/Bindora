@@ -36,7 +36,8 @@ Créez le fichier `src/lib/bindora-cms.ts` dans **CodeZoneSN** :
 ```typescript
 // src/lib/bindora-cms.ts
 
-const API_URL = process.env.NEXT_PUBLIC_BINDORA_API_URL ?? "http://localhost:8000/api/v1";
+const API_URL =
+  process.env.NEXT_PUBLIC_BINDORA_API_URL ?? "http://localhost:8000/api/v1";
 const ORG_SLUG = process.env.NEXT_PUBLIC_BINDORA_ORG_SLUG ?? "codezonesn";
 
 export interface BlogPost {
@@ -62,7 +63,10 @@ export interface BlogListResponse {
 }
 
 // Fonction générique de requête avec X-Organization-Slug
-async function fetchFromBindora<T>(endpoint: string, options: RequestInit = {}): Promise<T | null> {
+async function fetchFromBindora<T>(
+  endpoint: string,
+  options: RequestInit = {},
+): Promise<T | null> {
   try {
     const res = await fetch(`${API_URL}/public${endpoint}`, {
       ...options,
@@ -100,25 +104,39 @@ export async function getBlogPosts(params?: {
   if (params?.page) query.set("page", params.page.toString());
 
   const qs = query.toString();
-  const res = await fetchFromBindora<BlogListResponse>(`/contents${qs ? `?${qs}` : ""}`);
+  const res = await fetchFromBindora<BlogListResponse>(
+    `/contents${qs ? `?${qs}` : ""}`,
+  );
   return res?.data ?? [];
 }
 
 // 2. Récupérer un article unique par son slug
-export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> {
-  const res = await fetchFromBindora<{ data: BlogPost }>(`/contents/${encodeURIComponent(slug)}`);
+export async function getBlogPostBySlug(
+  slug: string,
+): Promise<BlogPost | null> {
+  const res = await fetchFromBindora<{ data: BlogPost }>(
+    `/contents/${encodeURIComponent(slug)}`,
+  );
   return res?.data ?? null;
 }
 
 // 3. Récupérer les catégories actives
-export async function getBlogCategories(): Promise<{ id: number; name: string; slug: string }[]> {
-  const res = await fetchFromBindora<{ data: { id: number; name: string; slug: string }[] }>("/categories");
+export async function getBlogCategories(): Promise<
+  { id: number; name: string; slug: string }[]
+> {
+  const res = await fetchFromBindora<{
+    data: { id: number; name: string; slug: string }[];
+  }>("/categories");
   return res?.data ?? [];
 }
 
 // 4. Récupérer les tags actifs
-export async function getBlogTags(): Promise<{ id: number; name: string; slug: string }[]> {
-  const res = await fetchFromBindora<{ data: { id: number; name: string; slug: string }[] }>("/tags");
+export async function getBlogTags(): Promise<
+  { id: number; name: string; slug: string }[]
+> {
+  const res = await fetchFromBindora<{
+    data: { id: number; name: string; slug: string }[];
+  }>("/tags");
   return res?.data ?? [];
 }
 ```
@@ -130,12 +148,14 @@ export async function getBlogTags(): Promise<{ id: number; name: string; slug: s
 Pour convertir le JSON généré par l éditeur de Bindora en HTML stylisé et protégé contre les failles XSS :
 
 1. Installez les packages dans **CodeZoneSN** :
+
    ```bash
    npm install @tiptap/core @tiptap/html @tiptap/starter-kit sanitize-html
    npm install -D @types/sanitize-html
    ```
 
 2. Créez `src/lib/render-article.ts` :
+
    ```typescript
    import { generateHTML } from "@tiptap/html";
    import StarterKit from "@tiptap/starter-kit";
@@ -149,8 +169,25 @@ Pour convertir le JSON généré par l éditeur de Bindora en HTML stylisé et p
        const rawHtml = generateHTML(content as any, [StarterKit]);
        return sanitizeHtml(rawHtml, {
          allowedTags: [
-           "p", "h1", "h2", "h3", "h4", "strong", "em", "s", "del",
-           "ul", "ol", "li", "a", "blockquote", "code", "pre", "hr", "br", "img"
+           "p",
+           "h1",
+           "h2",
+           "h3",
+           "h4",
+           "strong",
+           "em",
+           "s",
+           "del",
+           "ul",
+           "ol",
+           "li",
+           "a",
+           "blockquote",
+           "code",
+           "pre",
+           "hr",
+           "br",
+           "img",
          ],
          allowedAttributes: {
            a: ["href", "target", "rel"],
@@ -174,7 +211,8 @@ import { getBlogPosts, getBlogCategories } from "@/lib/bindora-cms";
 
 export const metadata = {
   title: "Blog & Tutoriels - CodeZoneSN",
-  description: "Articles tech, architecture logicielle et astuces de développement.",
+  description:
+    "Articles tech, architecture logicielle et astuces de développement.",
 };
 
 export default async function BlogPage() {
@@ -189,14 +227,18 @@ export default async function BlogPage() {
         Le Blog CodeZoneSN
       </h1>
       <p className="text-slate-400 mb-8">
-        Retrouvez nos derniers retours d expérience et tutoriels d ingénierie logicielle.
+        Retrouvez nos derniers retours d expérience et tutoriels d ingénierie
+        logicielle.
       </p>
 
       {/* Catégories */}
       {categories.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-8">
           {categories.map((cat) => (
-            <span key={cat.id} className="rounded-full bg-slate-800 px-3 py-1 text-xs text-slate-300">
+            <span
+              key={cat.id}
+              className="rounded-full bg-slate-800 px-3 py-1 text-xs text-slate-300"
+            >
               {cat.name}
             </span>
           ))}
@@ -209,7 +251,10 @@ export default async function BlogPage() {
       ) : (
         <div className="grid gap-6 sm:grid-cols-2">
           {posts.map((post) => (
-            <article key={post.id} className="rounded-2xl border border-slate-800 bg-slate-900/50 p-6 flex flex-col justify-between">
+            <article
+              key={post.id}
+              className="rounded-2xl border border-slate-800 bg-slate-900/50 p-6 flex flex-col justify-between"
+            >
               <div>
                 {post.category && (
                   <span className="text-xs font-semibold text-emerald-400 uppercase tracking-wider">
@@ -217,16 +262,27 @@ export default async function BlogPage() {
                   </span>
                 )}
                 <h2 className="text-xl font-bold text-white mt-2">
-                  <Link href={`/blog/${post.slug}`} className="hover:text-emerald-400 transition-colors">
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="hover:text-emerald-400 transition-colors"
+                  >
                     {post.title}
                   </Link>
                 </h2>
-                {post.excerpt && <p className="text-sm text-slate-400 mt-2 line-clamp-3">{post.excerpt}</p>}
+                {post.excerpt && (
+                  <p className="text-sm text-slate-400 mt-2 line-clamp-3">
+                    {post.excerpt}
+                  </p>
+                )}
               </div>
 
               <div className="mt-6 flex items-center justify-between text-xs text-slate-500">
-                <span>{new Date(post.published_at).toLocaleDateString("fr-FR")}</span>
-                <span>{post.reading_time ? `${post.reading_time} min` : ""}</span>
+                <span>
+                  {new Date(post.published_at).toLocaleDateString("fr-FR")}
+                </span>
+                <span>
+                  {post.reading_time ? `${post.reading_time} min` : ""}
+                </span>
               </div>
             </article>
           ))}
@@ -273,10 +329,20 @@ export default async function BlogPostPage({ params }: PageProps) {
   return (
     <article className="mx-auto max-w-3xl px-4 py-12">
       <header className="mb-8">
-        <h1 className="text-4xl font-extrabold text-white tracking-tight">{post.title}</h1>
+        <h1 className="text-4xl font-extrabold text-white tracking-tight">
+          {post.title}
+        </h1>
         <div className="mt-4 flex items-center gap-4 text-xs text-slate-400">
-          <span>{new Date(post.published_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</span>
-          {post.reading_time && <span>• {post.reading_time} min de lecture</span>}
+          <span>
+            {new Date(post.published_at).toLocaleDateString("fr-FR", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })}
+          </span>
+          {post.reading_time && (
+            <span>• {post.reading_time} min de lecture</span>
+          )}
           {post.author?.name && <span>• Par {post.author.name}</span>}
         </div>
       </header>
@@ -296,6 +362,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 ## 6. Lancement en Douceur (Mode Fallback)
 
 Si vous voulez publier CodeZoneSN avant même d avoir déployé l API Bindora sur votre serveur de production :
+
 - Le client `fetchFromBindora` intercepte automatiquement les erreurs réseau sans jamais planter votre build.
 - Vous pouvez créer un dossier local `data/fallback-articles.json` : si l appel API renvoie `null`, `getBlogPosts()` bascule sur les articles locaux statiques.
 - Le jour où l API Bindora est déployée, vous n avez qu à renseigner `NEXT_PUBLIC_BINDORA_API_URL` dans les variables de déploiement (Vercel ou VPS), et le site bascule instantanément sur votre CMS dynamique !

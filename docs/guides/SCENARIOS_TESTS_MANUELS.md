@@ -6,12 +6,12 @@ Ce guide vous permet de tester pas à pas **toutes les fonctionnalités, menus, 
 
 ## 🌐 0. Rappel des Adresses des Services Actifs
 
-| Service | Rôle | URL Locale |
-|---|---|---|
-| **Studio Admin** | Back-office d édition & paramétrage | **http://localhost:3000** |
-| **Portail Public** | Site web public de l organisation | **http://localhost:3001** |
-| **Site Vitrine** | Page marketing & À propos | **http://localhost:3002** |
-| **API Backend** | API REST Laravel 11 | **http://127.0.0.1:8000** |
+| Service            | Rôle                                | URL Locale                |
+| ------------------ | ----------------------------------- | ------------------------- |
+| **Studio Admin**   | Back-office d édition & paramétrage | **http://localhost:3000** |
+| **Portail Public** | Site web public de l organisation   | **http://localhost:3001** |
+| **Site Vitrine**   | Page marketing & À propos           | **http://localhost:3002** |
+| **API Backend**    | API REST Laravel 11                 | **http://127.0.0.1:8000** |
 
 ---
 
@@ -24,7 +24,7 @@ Ce guide vous permet de tester pas à pas **toutes les fonctionnalités, menus, 
    - Cliquez sur l interrupteur soleil/lune dans l en-tête (en haut à droite).
    - **Résultat attendu :** L interface bascule instantanément sans flash blanc. Le choix est sauvegardé pour les rechargements.
 3. **Tester l En-tête Dynamique (Breadcrumb & Titre) :**
-   - Naviguez entre *Vue d ensemble*, *Contenus*, *Médiathèque*, *Équipe*, *Centre RGPD* et *Paramètres*.
+   - Naviguez entre _Vue d ensemble_, _Contenus_, _Médiathèque_, _Équipe_, _Centre RGPD_ et _Paramètres_.
    - **Résultat attendu :** Le fil d Ariane et le titre reflètent la page active.
 4. **Tester le Badge d Organisation & Changement de tenant :**
    - Regardez le badge dans le header : il affiche le nom de votre organisation active avec une pastille verte (et un sélecteur déroulant si vous appartenez à plusieurs organisations).
@@ -33,7 +33,7 @@ Ce guide vous permet de tester pas à pas **toutes les fonctionnalités, menus, 
    - Saisissez un mot-clé (ex: `devops` ou `test`) et appuyez sur `Entrée`.
    - **Résultat attendu :** Vous êtes redirigé vers la page `/contents?search=...` avec le filtre de recherche pré-rempli.
 6. **Tester le Lien "Portail public" :**
-   - Cliquez sur le bouton *"Portail public"* dans l en-tête ou *"Voir le site en direct"* dans la barre latérale.
+   - Cliquez sur le bouton _"Portail public"_ dans l en-tête ou _"Voir le site en direct"_ dans la barre latérale.
    - **Résultat attendu :** Le portail public s ouvre dans un nouvel onglet avec le bon slug d organisation (`http://localhost:3001?org=...`).
 
 ---
@@ -42,7 +42,7 @@ Ce guide vous permet de tester pas à pas **toutes les fonctionnalités, menus, 
 
 1. **Création en un clic :**
    - Cliquez sur le bouton noir **"+ Créer un contenu"** dans le header ou le bouton **"Nouveau"** dans `/contents`.
-   - **Résultat attendu :** Le volet latéral *ContentSheet* s ouvre.
+   - **Résultat attendu :** Le volet latéral _ContentSheet_ s ouvre.
 2. **Édition du Titre & Slug automatique :**
    - Tapez un titre : `Architecture Microservices avec Laravel et Next.js`.
    - Observez le champ slug : il se génère automatiquement en `architecture-microservices-avec-laravel-et-next-js`.
@@ -64,7 +64,7 @@ Ce guide vous permet de tester pas à pas **toutes les fonctionnalités, menus, 
    - Renseignez un titre SEO et une description SEO : observez la prévisualisation Google / OpenGraph en bas.
 5. **Enregistrement :**
    - Cliquez sur **"Créer le brouillon"**.
-   - **Résultat attendu :** Le panneau se ferme, l article apparaît dans la colonne *Brouillon* de la vue Kanban et dans la liste.
+   - **Résultat attendu :** Le panneau se ferme, l article apparaît dans la colonne _Brouillon_ de la vue Kanban et dans la liste.
 
 ---
 
@@ -72,12 +72,12 @@ Ce guide vous permet de tester pas à pas **toutes les fonctionnalités, menus, 
 
 1. **Passage en Relecture :**
    - Sur la carte de l article, ouvrez le sélecteur d action ou cliquez sur la carte pour rouvrir le volet.
-   - Dans l onglet *Workflow & Historique*, sélectionnez **"Passer à : Relecture"**.
-   - Ajoutez une note facultative : *"Prêt pour validation"*.
-   - **Résultat attendu :** L article glisse dans la colonne *Relecture*.
+   - Dans l onglet _Workflow & Historique_, sélectionnez **"Passer à : Relecture"**.
+   - Ajoutez une note facultative : _"Prêt pour validation"_.
+   - **Résultat attendu :** L article glisse dans la colonne _Relecture_.
 2. **Approbation & Publication :**
    - Passez l article à l état **"Approuvé"**, puis **"Publié"**.
-   - **Résultat attendu :** L article se place dans la colonne *Publié*. Un bouton avec une icône de lien externe apparaît sur la carte pour aller le voir en direct.
+   - **Résultat attendu :** L article se place dans la colonne _Publié_. Un bouton avec une icône de lien externe apparaît sur la carte pour aller le voir en direct.
 
 ---
 
@@ -110,9 +110,9 @@ Ce guide vous permet de tester pas à pas **toutes les fonctionnalités, menus, 
    - Observez la jauge de progression réelle pendant l envoi.
 3. **Bouton Copier l URL :**
    - Sur la vignette du média téléversé, cliquez sur le bouton **"URL"**.
-   - **Résultat attendu :** Le bouton affiche brièvement *"Copié"* et l URL stable `/api/v1/public/media/...` est dans votre presse-papiers.
+   - **Résultat attendu :** Le bouton affiche brièvement _"Copié"_ et l URL stable `/api/v1/public/media/...` est dans votre presse-papiers.
 4. **Vérifier la jauge de stockage :**
-   - Regardez dans la barre latérale de gauche le bloc *Stockage MinIO* : la barre et le volume en Mo/Ko se mettent à jour automatiquement.
+   - Regardez dans la barre latérale de gauche le bloc _Stockage MinIO_ : la barre et le volume en Mo/Ko se mettent à jour automatiquement.
 
 ---
 
@@ -121,7 +121,7 @@ Ce guide vous permet de tester pas à pas **toutes les fonctionnalités, menus, 
 1. **Accéder aux Paramètres :**
    - Cliquez sur **"Paramètres du CMS"** dans la barre latérale.
 2. **Mettre à jour l Organisation :**
-   - Modifiez le nom ou la couleur principale de votre portail, puis cliquez sur *"Enregistrer l organisation"*.
+   - Modifiez le nom ou la couleur principale de votre portail, puis cliquez sur _"Enregistrer l organisation"_.
 3. **Gérer les Taxonomies :**
    - Ajoutez ou supprimez des catégories et des tags dans la carte dédiée.
 4. **Tester le Connecteur Headless (Snippet CodeZoneSN) :**

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth-context";
+import { useTheme } from "@/lib/theme-context";
 import { getPublicSiteUrl } from "@/lib/api-client";
 import { BindoraLogo } from "@/components/ui/BindoraLogo";
 
@@ -38,8 +39,9 @@ interface SidebarProps {
 export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
   const pathname = usePathname();
   const { user } = useAuth();
+  const { resolvedTheme } = useTheme();
 
-  const publicUrl = getPublicSiteUrl(user?.active_organization?.slug);
+  const publicUrl = getPublicSiteUrl(user?.active_organization?.slug, "", resolvedTheme);
   const usedBytes = user?.storage_used_bytes ?? 0;
   const maxBytes = 1024 * 1024 * 1024; // 1 Go
   const usedPercent = Math.min(100, Math.round((usedBytes / maxBytes) * 100));

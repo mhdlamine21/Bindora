@@ -37,6 +37,7 @@ import {
   ApiError,
 } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
+import { useTheme } from "@/lib/theme-context";
 import { getAllowedTransitions, STATUS_LABELS } from "@/lib/content-workflow";
 import { cn } from "@/lib/utils";
 
@@ -67,6 +68,7 @@ export function ContentSheet({
   myUserId,
 }: ContentSheetProps) {
   const { user } = useAuth();
+  const { resolvedTheme } = useTheme();
   const isCreateMode = contentId === null;
 
   const [activeTab, setActiveTab] = useState<"editor" | "settings" | "history">("editor");
@@ -297,7 +299,7 @@ export function ContentSheet({
 
   const allowedTransitions = content ? getAllowedTransitions(content.status, myRole) : [];
   const activeOrgSlug = user?.active_organization?.slug;
-  const articlePublicUrl = getPublicSiteUrl(activeOrgSlug, `/articles/${slug || "slug"}`);
+  const articlePublicUrl = getPublicSiteUrl(activeOrgSlug, `/articles/${slug || "slug"}`, resolvedTheme);
 
   return (
     <Sheet
@@ -336,7 +338,7 @@ export function ContentSheet({
 
                 {content.status === "published" && (
                   <a
-                    href={getPublicSiteUrl(activeOrgSlug, `/articles/${content.slug}`)}
+                    href={getPublicSiteUrl(activeOrgSlug, `/articles/${content.slug}`, resolvedTheme)}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 text-xs font-medium text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-white dark:bg-slate-800 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 shadow-2xs hover:bg-slate-50 dark:hover:bg-slate-700"

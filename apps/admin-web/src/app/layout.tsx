@@ -27,6 +27,28 @@ export const metadata: Metadata = {
   },
 };
 
+const themeInitScript = `
+(function() {
+  try {
+    var match = document.cookie.match(/bindora-theme=([^;]+)/);
+    var urlParam = new URLSearchParams(window.location.search).get('theme');
+    var theme = urlParam || (match ? match[1] : null) || localStorage.getItem('bindora-theme');
+    if (urlParam && (urlParam === 'light' || urlParam === 'dark' || urlParam === 'system')) {
+      var isSub = window.location.hostname.endsWith('.bindora.test') || window.location.hostname.endsWith('.bindora.app') || window.location.hostname.endsWith('.bindora.com');
+      var domain = isSub ? '; domain=.' + window.location.hostname.split('.').slice(-2).join('.') : '';
+      document.cookie = 'bindora-theme=' + urlParam + '; path=/' + domain + '; max-age=31536000; SameSite=Lax';
+      localStorage.setItem('bindora-theme', urlParam);
+    }
+    var isDark = theme === 'dark' || ((!theme || theme === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    if (isDark) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  } catch (e) {}
+})();
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -36,6 +58,9 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <HydrationMarker />
         <ThemeProvider>
