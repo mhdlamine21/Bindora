@@ -23,7 +23,6 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/lib/auth-context";
-import { useTheme } from "@/lib/theme-context";
 
 interface Counts {
   draft: number;
@@ -41,7 +40,6 @@ type DashboardState =
 export default function DashboardPage() {
   const router = useRouter();
   const { user } = useAuth();
-  const { resolvedTheme } = useTheme();
   const [state, setState] = useState<DashboardState>({ kind: "loading" });
   const [quickTitle, setQuickTitle] = useState("");
   const [quickContent, setQuickContent] = useState("");
@@ -217,7 +215,7 @@ export default function DashboardPage() {
             <span>Créer un contenu</span>
           </Link>
           <a
-            href={getPublicSiteUrl(user?.active_organization?.slug, "", resolvedTheme)}
+            href={getPublicSiteUrl(user?.active_organization?.slug)}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 px-3 py-2 text-xs font-medium transition-colors"

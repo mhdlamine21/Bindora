@@ -30,15 +30,19 @@ export const metadata: Metadata = {
 const themeInitScript = `
 (function() {
   try {
-    var match = document.cookie.match(/bindora-theme=([^;]+)/);
-    var urlParam = new URLSearchParams(window.location.search).get('theme');
-    var theme = urlParam || (match ? match[1] : null) || localStorage.getItem('bindora-theme');
+    var url = new URL(window.location.href);
+    var urlParam = url.searchParams.get('theme');
     if (urlParam && (urlParam === 'light' || urlParam === 'dark' || urlParam === 'system')) {
       var isSub = window.location.hostname.endsWith('.bindora.test') || window.location.hostname.endsWith('.bindora.app') || window.location.hostname.endsWith('.bindora.com');
       var domain = isSub ? '; domain=.' + window.location.hostname.split('.').slice(-2).join('.') : '';
       document.cookie = 'bindora-theme=' + urlParam + '; path=/' + domain + '; max-age=31536000; SameSite=Lax';
       localStorage.setItem('bindora-theme', urlParam);
+      url.searchParams.delete('theme');
+      window.history.replaceState({}, '', url.pathname + (url.search ? url.search : '') + url.hash);
     }
+    var match = document.cookie.match(/(?:^|;\\s*)bindora-theme=([^;]+)/);
+    var cookieTheme = match ? match[1].trim() : null;
+    var theme = cookieTheme || localStorage.getItem('bindora-theme');
     var isDark = theme === 'dark' || ((!theme || theme === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches);
     if (isDark) {
       document.documentElement.classList.add('dark');

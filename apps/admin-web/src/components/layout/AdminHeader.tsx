@@ -116,7 +116,7 @@ export function AdminHeader({ onOpenSidebar }: AdminHeaderProps) {
 
   const activeOrg = user?.active_organization;
   const organizations = user?.organizations ?? [];
-  const publicUrl = getPublicSiteUrl(activeOrg?.slug, "", resolvedTheme);
+  const publicUrl = getPublicSiteUrl(activeOrg?.slug);
   const userInitial = user?.name ? user.name[0].toUpperCase() : "U";
 
   return (

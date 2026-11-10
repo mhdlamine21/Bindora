@@ -39,19 +39,27 @@ function getDomainCookieAttribute(): string {
 
 function getCookieTheme(): Theme | null {
   if (typeof document === "undefined") return null;
-  const match = document.cookie.match(/bindora-theme=([^;]+)/);
-  if (match && (match[1] === "light" || match[1] === "dark" || match[1] === "system")) {
-    return match[1] as Theme;
+  const match = document.cookie.match(/(?:^|;\s*)bindora-theme=([^;]+)/);
+  if (match) {
+    const val = match[1].trim();
+    if (val === "light" || val === "dark" || val === "system") {
+      return val as Theme;
+    }
   }
   return null;
 }
 
-function getUrlParamTheme(): Theme | null {
+function cleanupUrlTheme(): Theme | null {
   if (typeof window === "undefined") return null;
-  const param = new URLSearchParams(window.location.search).get("theme");
-  if (param === "light" || param === "dark" || param === "system") {
-    return param as Theme;
-  }
+  try {
+    const url = new URL(window.location.href);
+    const param = url.searchParams.get("theme");
+    if (param === "light" || param === "dark" || param === "system") {
+      url.searchParams.delete("theme");
+      window.history.replaceState({}, "", url.pathname + (url.search ? url.search : "") + url.hash);
+      return param as Theme;
+    }
+  } catch {}
   return null;
 }
 
@@ -69,8 +77,8 @@ export function writeThemePersistence(newTheme: Theme) {
 export function readStoredTheme(): Theme {
   if (typeof window === "undefined") return "system";
   try {
-    // 1. Paramètre URL prioritaire (transition directe par lien externe)
-    const fromUrl = getUrlParamTheme();
+    // 1. Paramètre URL unique à l'arrivée (consommé puis retiré immédiatement de l'URL)
+    const fromUrl = cleanupUrlTheme();
     if (fromUrl) {
       writeThemePersistence(fromUrl);
       return fromUrl;
@@ -85,7 +93,7 @@ export function readStoredTheme(): Theme {
       return fromCookie;
     }
 
-    // 3. LocalStorage
+    // 3. LocalStorage du port courant
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored === "light" || stored === "dark" || stored === "system") {
       writeThemePersistence(stored);
@@ -115,8 +123,8 @@ function subscribeTheme(callback: () => void) {
   window.addEventListener("focus", checkChange);
   document.addEventListener("visibilitychange", checkChange);
 
-  // Intervalle de synchronisation en arrière-plan pour fenêtres côte à côte
-  const interval = setInterval(checkChange, 1000);
+  // Synchronisation rapide entre fenêtres ou onglets côte à côte (500ms)
+  const interval = setInterval(checkChange, 500);
 
   return () => {
     window.removeEventListener("storage", callback);

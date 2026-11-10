@@ -8,17 +8,8 @@ export function getApiUrl(): string {
   return "http://localhost:8000/api/v1";
 }
 
-export function getPublicSiteUrl(
-  orgSlug?: string | null,
-  path = "",
-  theme?: "light" | "dark" | "system"
-): string {
+export function getPublicSiteUrl(orgSlug?: string | null, path = ""): string {
   const cleanPath = path.startsWith("/") || path === "" ? path : `/${path}`;
-
-  let targetTheme = theme;
-  if (!targetTheme && typeof document !== "undefined") {
-    targetTheme = document.documentElement.classList.contains("dark") ? "dark" : "light";
-  }
 
   let url: string;
   if (typeof window !== "undefined" && window.location.hostname.endsWith(".bindora.test") && orgSlug) {
@@ -31,11 +22,6 @@ export function getPublicSiteUrl(
       const separator = cleanPath.includes("?") ? "&" : "?";
       url = `${baseUrl}${cleanPath}${separator}org=${encodeURIComponent(orgSlug)}`;
     }
-  }
-
-  if (targetTheme) {
-    const sep = url.includes("?") ? "&" : "?";
-    url = `${url}${sep}theme=${targetTheme}`;
   }
 
   return url;

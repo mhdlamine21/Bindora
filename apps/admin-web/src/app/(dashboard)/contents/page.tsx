@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import { contentsApi, membershipsApi, getPublicSiteUrl, type Content, ApiError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
-import { useTheme } from "@/lib/theme-context";
 import { WORKFLOW_STATUSES, STATUS_LABELS } from "@/lib/content-workflow";
 import { ContentCard } from "@/components/product/ContentCard";
 import { ContentSheet } from "@/components/product/ContentSheet";
@@ -41,7 +40,6 @@ const COLUMN_COLORS: Record<string, { dot: string }> = {
 
 function ContentsView() {
   const { user } = useAuth();
-  const { resolvedTheme } = useTheme();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [state, setState] = useState<PageState>({ kind: "loading" });
@@ -431,7 +429,7 @@ function ContentsView() {
                         <div className="flex items-center justify-end gap-2">
                           {item.status === "published" && (
                             <a
-                              href={getPublicSiteUrl(user?.active_organization?.slug, `/articles/${item.slug}`, resolvedTheme)}
+                              href={getPublicSiteUrl(user?.active_organization?.slug, `/articles/${item.slug}`)}
                               target="_blank"
                               rel="noreferrer"
                               title="Voir en ligne"
