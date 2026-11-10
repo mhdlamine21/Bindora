@@ -19,9 +19,9 @@ export const metadata: Metadata = {
   description: "Back office Bindora CMS - Studio de gestion éditoriale multi-tenant",
   icons: {
     icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/bindora-favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
       { url: "/bindora-icon.svg", type: "image/svg+xml" },
-      { url: "/favicon.ico", sizes: "any" },
     ],
     apple: "/bindora-icon.svg",
   },

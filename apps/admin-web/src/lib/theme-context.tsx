@@ -16,16 +16,29 @@ const THEME_EVENT = "bindora-theme-change";
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-// le theme est lu depuis un store externe (localStorage + media query)
-// via useSyncExternalStore, au lieu d un setState dans un useEffect :
-// evite les rendus en cascade et respecte la regle react-hooks/set-state-in-effect
+function getCookieTheme(): Theme | null {
+  if (typeof document === "undefined") return null;
+  const match = document.cookie.match(/bindora-theme=([^;]+)/);
+  if (match && (match[1] === "light" || match[1] === "dark" || match[1] === "system")) {
+    return match[1] as Theme;
+  }
+  return null;
+}
 
 function readStoredTheme(): Theme {
-  const stored = localStorage.getItem(STORAGE_KEY);
-  return stored === "light" || stored === "dark" || stored === "system" ? stored : "system";
+  if (typeof window === "undefined") return "system";
+  try {
+    const fromCookie = getCookieTheme();
+    if (fromCookie) return fromCookie;
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return stored === "light" || stored === "dark" || stored === "system" ? stored : "system";
+  } catch {
+    return "system";
+  }
 }
 
 function subscribeTheme(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
   window.addEventListener("storage", callback);
   window.addEventListener(THEME_EVENT, callback);
   return () => {
@@ -35,12 +48,14 @@ function subscribeTheme(callback: () => void) {
 }
 
 function subscribeSystemDark(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
   const media = window.matchMedia("(prefers-color-scheme: dark)");
   media.addEventListener("change", callback);
   return () => media.removeEventListener("change", callback);
 }
 
 function readSystemDark(): boolean {
+  if (typeof window === "undefined") return false;
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
@@ -51,14 +66,17 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const resolvedTheme: "light" | "dark" =
     theme === "system" ? (systemDark ? "dark" : "light") : theme;
 
-  // synchronisation avec un systeme externe (le dom), usage legitime d un effet
   useEffect(() => {
     document.documentElement.classList.toggle("dark", resolvedTheme === "dark");
   }, [resolvedTheme]);
 
   const setTheme = useCallback((newTheme: Theme) => {
-    localStorage.setItem(STORAGE_KEY, newTheme);
-    window.dispatchEvent(new Event(THEME_EVENT));
+    try {
+      localStorage.setItem(STORAGE_KEY, newTheme);
+      // Écriture d'un cookie global partagé entre tous les ports sur localhost
+      document.cookie = `bindora-theme=${newTheme}; path=/; max-age=31536000; SameSite=Lax`;
+      window.dispatchEvent(new Event(THEME_EVENT));
+    } catch {}
   }, []);
 
   const toggleTheme = useCallback(() => {

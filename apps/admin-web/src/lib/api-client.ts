@@ -10,15 +10,28 @@ export function getApiUrl(): string {
 
 export function getPublicSiteUrl(orgSlug?: string | null, path = ""): string {
   const cleanPath = path.startsWith("/") || path === "" ? path : `/${path}`;
+  const isDark = typeof document !== "undefined" && document.documentElement.classList.contains("dark");
+  const themeParam = typeof document !== "undefined" ? (isDark ? "theme=dark" : "theme=light") : "";
+
+  let url: string;
   if (typeof window !== "undefined" && window.location.hostname.endsWith(".bindora.test") && orgSlug) {
-    return `http://${orgSlug}.bindora.test:3001${cleanPath}`;
+    url = `http://${orgSlug}.bindora.test:3001${cleanPath}`;
+  } else {
+    const baseUrl = (process.env.NEXT_PUBLIC_PUBLIC_URL ?? "http://localhost:3001").replace(/\/$/, "");
+    if (!orgSlug) {
+      url = `${baseUrl}${cleanPath}`;
+    } else {
+      const separator = cleanPath.includes("?") ? "&" : "?";
+      url = `${baseUrl}${cleanPath}${separator}org=${encodeURIComponent(orgSlug)}`;
+    }
   }
-  const baseUrl = (process.env.NEXT_PUBLIC_PUBLIC_URL ?? "http://localhost:3001").replace(/\/$/, "");
-  if (!orgSlug) {
-    return `${baseUrl}${cleanPath}`;
+
+  if (themeParam) {
+    const sep = url.includes("?") ? "&" : "?";
+    url = `${url}${sep}${themeParam}`;
   }
-  const separator = cleanPath.includes("?") ? "&" : "?";
-  return `${baseUrl}${cleanPath}${separator}org=${encodeURIComponent(orgSlug)}`;
+
+  return url;
 }
 
 function getAppUrl(): string {

@@ -4,18 +4,14 @@ interface BindoraLogoProps {
   className?: string;
   showText?: boolean;
   size?: "sm" | "md" | "lg";
+  mono?: boolean;
 }
 
-/**
- * Composant Logo officiel Bindora.
- * Adaptatif pour le mode clair et le mode sombre.
- * Lorsque vous fournirez votre logo personnalisé final,
- * remplacez simplement le SVG ci-dessous.
- */
 export function BindoraLogo({
   className = "",
   showText = true,
   size = "md",
+  mono = false,
 }: BindoraLogoProps) {
   const iconSizes = {
     sm: "h-7 w-7",
@@ -25,66 +21,53 @@ export function BindoraLogo({
 
   return (
     <div className={`flex items-center gap-2.5 ${className}`}>
-      {/* Icône / Emblème vectoriel adapté clair/sombre */}
-      <svg
-        className={`${iconSizes[size]} shrink-0 transition-transform hover:scale-105`}
-        viewBox="0 0 128 128"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
+      <div
+        className={`${iconSizes[size]} shrink-0 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs transition-transform hover:scale-105 p-1`}
       >
-        <defs>
-          <linearGradient id="blBgGradM" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#1E293B" />
-            <stop offset="100%" stopColor="#0F172A" />
-          </linearGradient>
-          <linearGradient id="blPrimaryGradM" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#38BDF8" />
-            <stop offset="50%" stopColor="#3B82F6" />
-            <stop offset="100%" stopColor="#2563EB" />
-          </linearGradient>
-          <linearGradient id="blAccentGradM" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#34D399" />
-            <stop offset="100%" stopColor="#059669" />
-          </linearGradient>
-        </defs>
-
-        {/* Squircle de fond */}
-        <rect
-          x="4"
-          y="4"
-          width="120"
-          height="120"
-          rx="28"
-          fill="url(#blBgGradM)"
-          stroke="#334155"
-          strokeWidth="2"
-        />
-
-        {/* Colonne vertébrale du B */}
-        <rect x="36" y="32" width="14" height="64" rx="7" fill="url(#blPrimaryGradM)" />
-
-        {/* Boucle supérieure */}
-        <path
-          d="M46 32 H74 C86 32 94 40 94 50 C94 60 86 66 74 66 H46"
-          stroke="url(#blPrimaryGradM)"
-          strokeWidth="12"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-
-        {/* Boucle inférieure */}
-        <path
-          d="M46 66 H78 C90 66 98 74 98 84 C98 94 90 96 78 96 H46"
-          stroke="url(#blAccentGradM)"
-          strokeWidth="12"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-
-        {/* Point central d'ancrage */}
-        <circle cx="43" cy="66" r="6" fill="#F8FAFC" />
-      </svg>
+        <svg
+          viewBox="0 0 64 64"
+          className="h-full w-full"
+          fill="none"
+          role="img"
+          aria-label="Logo Bindora"
+        >
+          {mono ? (
+            <>
+              <path
+                d="M 18 14 C 38 14 38 27 26 29"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="9"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 26 29 C 15 31 15 42 29 50"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="9"
+                strokeLinecap="round"
+              />
+            </>
+          ) : (
+            <>
+              <path
+                d="M 18 14 C 38 14 38 27 26 29"
+                fill="none"
+                strokeWidth="9"
+                strokeLinecap="round"
+                className="stroke-[#3730A3] dark:stroke-indigo-400 transition-colors"
+              />
+              <path
+                d="M 26 29 C 15 31 15 42 29 50"
+                fill="none"
+                strokeWidth="9"
+                strokeLinecap="round"
+                className="stroke-[#059669] dark:stroke-emerald-400 transition-colors"
+              />
+            </>
+          )}
+        </svg>
+      </div>
 
       {showText && (
         <div className="flex flex-col leading-none">

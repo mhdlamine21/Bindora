@@ -4,12 +4,6 @@ import React, { createContext, useCallback, useContext, useEffect, useSyncExtern
 
 type Theme = "light" | "dark" | "system";
 
-/**
- * Gestionnaire réactif de thème (clair / sombre / système) pour le portail public.
- *
- * Utilise useSyncExternalStore afin d'éviter les rendus en cascade et synchroniser
- * sans scintillement le thème stocké dans le localStorage avec la media query du système.
- */
 interface ThemeContextType {
   theme: Theme;
   resolvedTheme: "light" | "dark";
@@ -17,17 +11,37 @@ interface ThemeContextType {
   toggleTheme: () => void;
 }
 
-const STORAGE_KEY = "bindora-public-theme";
-const THEME_EVENT = "bindora-public-theme-change";
+const STORAGE_KEY = "bindora-theme";
+const THEME_EVENT = "bindora-theme-change";
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-/**
- * Lit le thème enregistré dans le stockage local ou retourne "system" par défaut.
- */
+function getParamOrCookieTheme(): Theme | null {
+  if (typeof window === "undefined") return null;
+
+  // 1. Paramètre URL éventuel ?theme=... (lors de la transition depuis admin)
+  const urlTheme = new URLSearchParams(window.location.search).get("theme");
+  if (urlTheme === "light" || urlTheme === "dark" || urlTheme === "system") {
+    return urlTheme as Theme;
+  }
+
+  // 2. Cookie partagé bindora-theme
+  if (typeof document !== "undefined") {
+    const match = document.cookie.match(/bindora-theme=([^;]+)/);
+    if (match && (match[1] === "light" || match[1] === "dark" || match[1] === "system")) {
+      return match[1] as Theme;
+    }
+  }
+
+  return null;
+}
+
 function readStoredTheme(): Theme {
   if (typeof window === "undefined") return "system";
   try {
+    const fromParamOrCookie = getParamOrCookieTheme();
+    if (fromParamOrCookie) return fromParamOrCookie;
+
     const stored = localStorage.getItem(STORAGE_KEY);
     return stored === "light" || stored === "dark" || stored === "system" ? stored : "system";
   } catch {
@@ -35,9 +49,6 @@ function readStoredTheme(): Theme {
   }
 }
 
-/**
- * Souscription aux événements de changement de thème entre onglets (storage) et fenêtres locales.
- */
 function subscribeTheme(callback: () => void) {
   if (typeof window === "undefined") return () => {};
   window.addEventListener("storage", callback);
@@ -48,9 +59,6 @@ function subscribeTheme(callback: () => void) {
   };
 }
 
-/**
- * Souscription à la préférence système utilisateur (prefers-color-scheme: dark).
- */
 function subscribeSystemDark(callback: () => void) {
   if (typeof window === "undefined") return () => {};
   const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -58,17 +66,11 @@ function subscribeSystemDark(callback: () => void) {
   return () => media.removeEventListener("change", callback);
 }
 
-/**
- * Lit l'état actuel de la préférence système pour le mode sombre.
- */
 function readSystemDark(): boolean {
   if (typeof window === "undefined") return false;
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
-/**
- * Fournisseur de thème appliquant automatiquement la classe '.dark' sur l'élément racine HTML.
- */
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const theme = useSyncExternalStore<Theme>(subscribeTheme, readStoredTheme, () => "system");
   const systemDark = useSyncExternalStore(subscribeSystemDark, readSystemDark, () => false);
@@ -83,6 +85,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const setTheme = useCallback((newTheme: Theme) => {
     try {
       localStorage.setItem(STORAGE_KEY, newTheme);
+      document.cookie = `bindora-theme=${newTheme}; path=/; max-age=31536000; SameSite=Lax`;
       window.dispatchEvent(new Event(THEME_EVENT));
     } catch {}
   }, []);
@@ -105,4 +108,3 @@ export function useTheme() {
   }
   return context;
 }
-

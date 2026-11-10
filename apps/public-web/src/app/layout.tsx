@@ -22,9 +22,9 @@ export const metadata: Metadata = {
   description: "Site public genere par Bindora CMS.",
   icons: {
     icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/bindora-favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
       { url: "/bindora-icon.svg", type: "image/svg+xml" },
-      { url: "/favicon.ico", sizes: "any" },
     ],
     apple: "/bindora-icon.svg",
   },
