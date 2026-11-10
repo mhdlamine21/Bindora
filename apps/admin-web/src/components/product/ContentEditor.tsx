@@ -249,7 +249,7 @@ export function ContentEditor({ initialContent, onChange, editable }: ContentEdi
             type="url"
             value={linkUrl}
             onChange={(e) => setLinkUrl(e.target.value)}
-            placeholder="https://codezonesn.com/..."
+            placeholder="https://example.com/..."
             className="flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-800 focus:outline-none"
           />
           <button

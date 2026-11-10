@@ -124,10 +124,10 @@ Ce guide vous permet de tester pas à pas **toutes les fonctionnalités, menus, 
    - Modifiez le nom ou la couleur principale de votre portail, puis cliquez sur _"Enregistrer l organisation"_.
 3. **Gérer les Taxonomies :**
    - Ajoutez ou supprimez des catégories et des tags dans la carte dédiée.
-4. **Tester le Connecteur Headless (Snippet CodeZoneSN) :**
+4. **Tester le Connecteur Headless (Snippet Frontend Externe) :**
    - Regardez la carte **"Connecteur Headless CMS"** :
    - Cliquez sur le bouton **"Copier le SDK"**.
-   - **Résultat attendu :** Le snippet de code TypeScript prêt pour CodeZoneSN est copié avec votre slug d organisation pré-rempli !
+   - **Résultat attendu :** Le snippet de code TypeScript prêt pour votre frontend externe (blog personnel, site vitrine, application mobile) est copié avec votre slug d organisation pré-rempli !
 5. **Tester l API Headless depuis le terminal (curl ou PowerShell) :**
    ```bash
    curl -H "X-Organization-Slug: votre-slug" http://127.0.0.1:8000/api/v1/public/contents

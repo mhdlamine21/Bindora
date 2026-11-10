@@ -13,15 +13,15 @@ export default function AboutPage() {
 
       <div className="mt-6 space-y-5 text-sm leading-relaxed text-text-slate">
         <p>
-          Bindora est né d un besoin concret et récurrent chez les développeurs et les organisations :
-          la gestion et la publication de contenus (blogs techniques, actualités, annonces, documentation)
+          Bindora est né d un besoin concret et récurrent chez les créateurs, développeurs et entreprises :
+          la gestion et la publication de contenus (blogs d actualités, articles thématiques, annonces, documentation)
           sans avoir à ouvrir un éditeur de code, modifier des fichiers Markdown ni déclencher un redéploiement
-          complet à chaque nouvel article.
+          technique à chaque nouvel article.
         </p>
         <p>
-          Le projet a d abord été imaginé pour propulser le blog de plateformes techniques comme <strong>CodeZoneSN</strong>,
-          avant de s étendre à une architecture multi-tenant capable d accueillir d autres créateurs, des petites
-          entreprises (PME), des écoles et des associations qui souhaitent publier en ligne sans friction.
+          L architecture multi-tenant a été conçue pour accueillir tous les profils : des créateurs indépendants
+          qui lancent leur blog, des petites et moyennes entreprises (PME), des écoles, des associations et des plateformes
+          spécialisées qui souhaitent gérer et publier du contenu en ligne en toute simplicité.
         </p>
         <p>
           Bindora propose aujourd hui deux approches complémentaires :

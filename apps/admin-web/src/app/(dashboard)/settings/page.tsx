@@ -54,7 +54,7 @@ export default function SettingsPage() {
           Paramètres du CMS & API Headless
         </h1>
         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Configurez votre organisation, vos taxonomies éditoriales, votre profil et l intégration Headless (ex: CodeZoneSN).
+          Configurez votre organisation, vos taxonomies éditoriales, votre profil et vos intégrations Headless (site web, blog, PME, application mobile).
         </p>
       </div>
 
@@ -66,7 +66,7 @@ export default function SettingsPage() {
           />
         )}
         {canManageTaxonomies && <TaxonomiesCard />}
-        <HeadlessApiCard orgSlug={user?.active_organization?.slug ?? "codezonesn"} />
+        <HeadlessApiCard orgSlug={user?.active_organization?.slug ?? "mon-organisation"} />
         <ProfileSettingsCard
           key={`profile-${user?.id ?? 0}-${user?.email ?? ""}`}
           onUpdated={refresh}
@@ -371,7 +371,7 @@ function HeadlessApiCard({ orgSlug }: { orgSlug: string }) {
   const [copied, setCopied] = useState(false);
   const apiBase = getApiUrl();
 
-  const codeSnippet = `// lib/bindora-cms.ts - Connecteur Headless CMS pour CodeZoneSN
+  const codeSnippet = `// lib/bindora-cms.ts - Client API Headless CMS pour votre frontend
 const BINDORA_API_URL = process.env.NEXT_PUBLIC_BINDORA_API_URL ?? "${apiBase}";
 const BINDORA_ORG_SLUG = process.env.NEXT_PUBLIC_BINDORA_ORG_SLUG ?? "${orgSlug}";
 
@@ -417,7 +417,7 @@ export async function fetchBlogPostBySlug(slug: string) {
         <div className="flex items-center gap-2">
           <Code2 size={16} className="text-indigo-600 dark:text-indigo-400" />
           <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-            Connecteur Headless CMS (Intégration Blog / CodeZoneSN)
+            Connecteur Headless CMS (Intégration API / Frontend externe)
           </h2>
         </div>
         <span className="rounded-full bg-indigo-50 dark:bg-indigo-950 px-2.5 py-0.5 text-[10px] font-bold text-indigo-700 dark:text-indigo-300">
@@ -426,7 +426,7 @@ export async function fetchBlogPostBySlug(slug: string) {
       </div>
 
       <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-        Utilisez l en-tête HTTP <code className="font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">X-Organization-Slug: {orgSlug}</code> ou le paramètre <code className="font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">?org={orgSlug}</code> pour consommer vos articles publiés depuis n importe quel frontend externe (ex: <strong>CodeZoneSN</strong>) sans configuration DNS sous-domaine.
+        Utilisez l en-tête HTTP <code className="font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">X-Organization-Slug: {orgSlug}</code> ou le paramètre <code className="font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">?org={orgSlug}</code> pour consommer vos articles publiés depuis n importe quel frontend externe (blog personnel, site vitrine PME, application mobile) sans configuration DNS sous-domaine.
       </p>
 
       <div className="grid gap-2 sm:grid-cols-2 text-xs font-mono bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200/70 dark:border-slate-800">
@@ -447,7 +447,7 @@ export async function fetchBlogPostBySlug(slug: string) {
       <div className="relative">
         <div className="flex items-center justify-between mb-1.5">
           <span className="text-2xs font-semibold text-slate-500">
-            Snippet Next.js / TypeScript prêt à copier dans CodeZoneSN :
+            Snippet Next.js / TypeScript prêt à intégrer dans votre projet :
           </span>
           <button
             type="button"

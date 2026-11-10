@@ -480,7 +480,7 @@ export function ContentSheet({
               <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 shadow-2xs">
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2 flex items-center gap-2">
                   <FolderOpen size={15} className="text-indigo-600 dark:text-indigo-400" />
-                  <span>Catégorie & Tags (Taxonomie Blog / CodeZoneSN)</span>
+                  <span>Catégorie & Tags</span>
                 </h3>
 
                 <div className="grid gap-4 sm:grid-cols-2">
