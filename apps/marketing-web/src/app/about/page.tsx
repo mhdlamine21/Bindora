@@ -13,24 +13,37 @@ export default function AboutPage() {
 
       <div className="mt-6 space-y-5 text-sm leading-relaxed text-text-slate">
         <p>
-          Bindora est ne d un constat simple : beaucoup d organisations publient du contenu
-          important, souvent sans processus clair de relecture, avec des fichiers qui
-          circulent par e-mail ou messagerie, et une difficulte a savoir qui a valide quoi.
+          Bindora est né d un besoin concret et récurrent chez les développeurs et les organisations :
+          la gestion et la publication de contenus (blogs techniques, actualités, annonces, documentation)
+          sans avoir à ouvrir un éditeur de code, modifier des fichiers Markdown ni déclencher un redéploiement
+          complet à chaque nouvel article.
         </p>
         <p>
-          Le produit est concu au Senegal, pense pour des structures qui n ont pas toujours
-          une equipe technique dediee : ecoles, associations, medias locaux, petites
-          institutions. L ambition reste neanmoins internationale : les memes besoins de
-          structure editoriale existent partout.
+          Le projet a d abord été imaginé pour propulser le blog de plateformes techniques comme <strong>CodeZoneSN</strong>,
+          avant de s étendre à une architecture multi-tenant capable d accueillir d autres créateurs, des petites
+          entreprises (PME), des écoles et des associations qui souhaitent publier en ligne sans friction.
         </p>
         <p>
-          Bindora n essaie pas de remplacer les grands CMS existants. Le produit se
-          concentre sur un probleme precis : rendre la publication collaborative fiable,
-          avec des roles clairs et une validation avant diffusion.
+          Bindora propose aujourd hui deux approches complémentaires :
+        </p>
+        <ul className="list-disc pl-5 space-y-2">
+          <li>
+            <strong>Le portail public clé-en-main :</strong> un site web prêt à l emploi avec gestion RGPD des cookies
+            et design responsive pour les structures qui n ont pas d équipe technique dédiée.
+          </li>
+          <li>
+            <strong>L API Headless universelle :</strong> pour les développeurs qui ont déjà leur propre frontend
+            (Next.js, Astro, Nuxt, React Native) et souhaitent consommer leurs contenus publiés via une API REST sécurisée,
+            tout en profitant d un studio d administration ergonomique (TipTap, workflow de relecture, médiathèque S3).
+          </li>
+        </ul>
+        <p>
+          Conçu au Sénégal avec des exigences logicielles et de sécurité internationales, Bindora rend la publication
+          collaborative fiable, transparente et accessible à tous.
         </p>
         <p className="text-text-muted">
-          Ce site presente un produit en developpement actif. Certaines pages decrivent des
-          fonctionnalites prevues plutot que deja disponibles, toujours indique clairement.
+          Ce site présente un produit en développement actif. Certaines fonctionnalités avancées sont décrites au fur
+          et à mesure de leur déploiement.
         </p>
       </div>
     </section>

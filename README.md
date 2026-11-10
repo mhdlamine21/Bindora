@@ -24,12 +24,15 @@
 
 ## 📌 Présentation du Projet
 
-**Bindora** est une plateforme SaaS CMS hybride, collaborative, API-first et multi-tenant, permettant aux organisations (écoles, ONG, médias locaux, associations, institutions) de créer, relire, valider, programmer et publier leurs contenus numériques sans dépendre constamment d'une équipe technique.
+**Bindora** est une plateforme SaaS CMS hybride, collaborative, API-first et multi-tenant. Elle permet à la fois :
+1. **Aux organisations (écoles, PME, ONG, associations, médias locaux) :** de disposer d un portail public clé-en-main, responsive et conforme RGPD, administrable sans aucune compétence technique.
+2. **Aux développeurs et créateurs de contenu :** d utiliser Bindora comme **CMS Headless** pour administrer leurs blogs ou sites sur-mesure (ex: le blog de **CodeZoneSN**) via une API REST JSON v1 sécurisée, un éditeur de blocs riche et un workflow de relecture strict, sans toucher au code ni redéployer leur frontend.
 
-Projet d'ingénierie logicielle conçu avec les plus hauts standards de l'industrie :
-- **Architecture Monorepo :** Séparation claire entre l'API REST Backend (`apps/api`), le back-office d'administration (`apps/admin-web`), le portail public multi-tenant (`apps/public-web`) et le site vitrine (`apps/marketing-web`).
-- **UI & Expérience Éditoriale Modernes :** Studio d'administration inspiré de **WordPress Gutenberg** et **Shopify Polaris** (en-tête dynamique, barre de recherche universelle, brouillon rapide en 1 clic, badges d'état et **Mode Sombre** natif persistant).
-- **Identité Visuelle & Icônes SVG :** Logo et icônes vectoriels SVG haute résolution intégrés pour la navigation et l'onglet de navigateur (favicon/tab icon adaptatif).
+Projet d ingénierie logicielle conçu avec les plus hauts standards de l industrie :
+- **Architecture Monorepo :** Séparation claire entre l API REST Backend (`apps/api`), le back-office d administration (`apps/admin-web`), le portail public multi-tenant (`apps/public-web`) et le site vitrine (`apps/marketing-web`).
+- **UI & Expérience Éditoriale Modernes :** Studio d administration inspiré de **WordPress Gutenberg** et **Shopify Polaris** (en-tête dynamique, barre de recherche universelle, brouillon rapide en 1 clic, badges d état, gestion de catégories/tags et **Mode Sombre** natif persistant).
+- **Mode Headless & Intégration Externe :** Consommation des contenus publiés depuis n importe quel frontend externe grâce à la résolution par en-tête `X-Organization-Slug` ou paramètre `?org=`, sans configuration DNS sous-domaine requise.
+- **Identité Visuelle & Icônes SVG :** Logo et icônes vectoriels SVG haute résolution intégrés pour la navigation et l onglet de navigateur.
 - **Gouvernance & Sécurité :** Workflow éditorial rigoureux à 7 états avec relecture obligatoire, cookies HTTP-only Sanctum et isolation logique étanche des données.
 - **Conformité Juridique :** Conformité RGPD (UE 2016/679) et Loi 2008-12 (Sénégal), bandeau cookies transparent sans traceurs publicitaires et CGU complètes.
 
@@ -92,6 +95,18 @@ Pour tester la résolution par sous-domaine local, ajoutez à votre fichier `hos
 - **API Laravel :** `http://localhost:8000/api/v1`
 - **Boîte de courriels de test Mailpit :** `http://localhost:8025`
 - **Console Stockage MinIO :** `http://localhost:9001`
+
+### Mode Headless (Exemple d'intégration avec CodeZoneSN) :
+Pour consommer les articles d une organisation depuis un frontend externe (ex: `https://codezonesn.com`), transmettez l en-tête `X-Organization-Slug` :
+```typescript
+const res = await fetch("http://api.bindora.app/api/v1/public/contents", {
+  headers: {
+    Accept: "application/json",
+    "X-Organization-Slug": "codezonesn",
+  },
+});
+const { data: articles } = await res.json();
+```
 
 ### Comptes de démonstration pré-configurés :
 | Organisation | Rôle | E-mail | Mot de passe |
